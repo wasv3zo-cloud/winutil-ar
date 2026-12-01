@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-root="../../">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://aqjilzpwolxahgnnoihd.supabase.co; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>تثبيت GlazeWM — WinUtil العربي</title>
   <meta name="description" content="مدير نوافذ تجانبي لويندوز مستوحى من i3 وPolybar — شرح بالعربية في موقع WinUtil العربي، أداة مجانية لتحسين ويندوز بأمر واحد.">
@@ -14,9 +14,10 @@
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/css/style.css?v=7">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=8">
   <link rel="stylesheet" href="../../assets/css/brand.css?v=3">
   <script src="../../assets/js/theme-init.js"></script>
+  <script src="../../assets/js/gate.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -31,7 +32,7 @@
   </section>
   <section class="section section--tight" style="padding-top:0">
     <div class="wrap narrow">
-      <div class="badges"><span class="app-ico app-ico--lg app-ico--letter" aria-hidden="true">G</span><span class="badge-risk safe">مفتوح المصدر</span><span class="tag">الأدوات المساعدة</span></div>
+      <div class="badges"><img class="app-ico app-ico--lg" src="../../assets/img/apps/glazewm.png" alt="" loading="lazy" width="64" height="64"><span class="badge-risk safe">مفتوح المصدر</span><span class="tag">الأدوات المساعدة</span></div>
       <h2 class="h3 mt-l">طريقة التثبيت</h2>
       <p class="muted">افتح الأداة ← تبويب <b>التثبيت</b> ← ابحث عن «GlazeWM» وحدّده ← «تثبيت المحدد». يُحمَّل من مصدره الرسمي.</p>
       <div class="table-wrap mt-s"><table class="table"><tbody><tr><td>WinGet</td><td><code dir="ltr">glzr-io.glazewm</code></td></tr><tr><td>Chocolatey</td><td><code dir="ltr">glazewm</code></td></tr></tbody></table></div>
@@ -40,8 +41,9 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="../../assets/js/config.js?v=6"></script>
-<script src="../../assets/js/main.js?v=7"></script>
+<script src="../../assets/js/config.js?v=8"></script>
+<script src="../../assets/js/main.js?v=8"></script>
+<script src="../../assets/js/auth.js?v=3"></script>
 
 </body>
 </html>
