@@ -117,8 +117,8 @@
               <a class="brand" href="${ROOT || './'}"><span class="brand__mark">${icon('logo')}</span>${S.name}</a>
               <p class="mt-s">أداة مجانية مفتوحة المصدر لتسريع ويندوز وتنظيفه، بواجهة عربية كاملة.</p>
             </div>
-            <div><h4>الصفحات</h4><ul>${(S.nav || []).map((l) => `<li><a href="${ROOT}${l.href}">${l.label}</a></li>`).join('')}</ul></div>
-            <div><h4>المشروع</h4><ul>
+            <div><h2 class="footer__h">الصفحات</h2><ul>${(S.nav || []).map((l) => `<li><a href="${ROOT}${l.href}">${l.label}</a></li>`).join('')}</ul></div>
+            <div><h2 class="footer__h">المشروع</h2><ul>
               <li><a href="${S.repo}" target="_blank" rel="noopener">الكود على GitHub</a></li>
               <li><a href="${S.issues}" target="_blank" rel="noopener">أبلغ عن مشكلة</a></li>
               <li><a href="${ROOT}cheatsheet/">دليل تعديل الموقع</a></li>
@@ -255,7 +255,7 @@
     const img = $('img', lb);
     const close = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
     $$('img[data-zoom]').forEach((el) => el.addEventListener('click', () => {
-      img.src = el.currentSrc || el.src; img.alt = el.alt;
+      img.src = el.dataset.full || el.currentSrc || el.src; img.alt = el.alt;
       lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
     }));
     lb.addEventListener('click', close);
@@ -333,9 +333,15 @@
       render();
     };
     const close = () => { box.hidden = true; };
+    // كل كلمة تُبحث وحدها بجذر تقريبي: «المتصفحات» تطابق «متصفح»، و«تعطيل التحديثات» تطابق ولو تباعدت الكلمتان
+    const stem = (w) => {
+      w = w.replace(/^(وال|بال|فال|كال|لل|ال)(?=.{3})/, '');
+      return w.replace(/(ات|ون|ين|ها)$/, (m, _, i) => (i >= 3 ? '' : m));
+    };
     const render = () => {
-      const q = norm(input.value.trim());
-      results = (q ? index.filter((r) => norm(r.t + ' ' + r.d).includes(q)) : index.filter((r) => r.k === 'صفحة')).slice(0, 12);
+      const words = norm(input.value.trim()).split(/\s+/).filter(Boolean).map(stem);
+      results = (words.length ? index.filter((r) => { const h = norm(r.t + ' ' + r.d + ' ' + (r.k || '')); return words.every((w) => h.includes(w)); })
+        : index.filter((r) => r.k === 'صفحة')).slice(0, 12);
       active = 0;
       list.innerHTML = results.length ? results.map((r, i) =>
         `<li><a href="${ROOT}${esc(r.u)}" class="${i === 0 ? 'on' : ''}"><span class="tag">${esc(r.k)}</span><b>${esc(r.t)}</b><span class="muted small">${esc(r.d || '')}</span></a></li>`).join('')
@@ -408,11 +414,13 @@
     const pre = $('.hero .cmd pre[data-cmd]'); if (!pre) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const full = S.command; let i = 0;
+    // يحجز ارتفاع الأمر كاملًا قبل الكتابة، فلا تُدفع الأزرار والصورة تحته سطرًا سطرًا (CLS)
+    pre.textContent = full; pre.style.minHeight = pre.offsetHeight + 'px';
     pre.textContent = ''; pre.classList.add('typing');
     const step = () => {
       i = Math.min(full.length, i + 3);
       pre.textContent = full.slice(0, i);
-      if (i < full.length) setTimeout(step, 12); else pre.classList.remove('typing');
+      if (i < full.length) setTimeout(step, 12); else { pre.classList.remove('typing'); pre.style.minHeight = ''; }
     };
     setTimeout(step, 400);
   }

@@ -3,24 +3,23 @@
 <head>
   <!-- ===== رأس الصفحة: الترميز، العنوان، الوصف، الخطوط، ملف التصميم ===== -->
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>دليل تعديل الموقع — WinUtil العربي</title>
   <meta name="description" content="تعليمات مختصرة لتغيير ألوان الموقع ونصوصه وصوره دون خبرة برمجية.">
   <meta property="og:title" content="دليل تعديل الموقع — WinUtil العربي">
   <meta property="og:description" content="ثبّت برامجك وحسّن أداء ويندوز بأمر واحد، بواجهة عربية كاملة.">
-  <meta property="og:image" content="img/2-tweaks.jpg">
+  <meta property="og:image" content="https://wasv3zo-cloud.github.io/winutil-ar/img/2-tweaks.jpg">
   <meta name="theme-color" content="#07140D">
   <link rel="canonical" href="https://wasv3zo-cloud.github.io/winutil-ar/cheatsheet/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=3">
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
   <!-- ألوان الهوية التي يولّدها GitHub Actions من branding/brand.json (تُحمَّل بعد style.css لتغلبها) -->
   <link rel="stylesheet" href="../assets/css/brand.css?v=3">
   <!-- يطبّق الوضع الفاتح قبل ظهور الصفحة لمنع الوميض -->
-  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+  <script src="../assets/js/theme-init.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -134,7 +133,7 @@
 <!-- التذييل: يُبنى تلقائيًا من config.js -->
 <footer id="site-footer"></footer>
 
-<script src="../assets/js/config.js"></script>
-<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js?v=6"></script>
+<script src="../assets/js/main.js?v=6"></script>
 </body>
 </html>

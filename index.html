@@ -3,24 +3,23 @@
 <head>
   <!-- ===== رأس الصفحة: الترميز، العنوان، الوصف، الخطوط، ملف التصميم ===== -->
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WinUtil العربي — ويندوز أسرع وأنظف بأمر واحد</title>
   <meta name="description" content="أداة مجانية مفتوحة المصدر بواجهة عربية: ثبّت برامجك، حسّن أداء ويندوز، وتحكّم في التحديثات بأمر واحد.">
   <meta property="og:title" content="WinUtil العربي — ويندوز أسرع وأنظف">
   <meta property="og:description" content="ثبّت برامجك وحسّن أداء ويندوز بأمر واحد، بواجهة عربية كاملة.">
-  <meta property="og:image" content="img/2-tweaks.jpg">
+  <meta property="og:image" content="https://wasv3zo-cloud.github.io/winutil-ar/img/2-tweaks.jpg">
   <meta name="theme-color" content="#07140D">
   <link rel="canonical" href="https://wasv3zo-cloud.github.io/winutil-ar/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
   <!-- ألوان الهوية التي يولّدها GitHub Actions من branding/brand.json (تُحمَّل بعد style.css لتغلبها) -->
   <link rel="stylesheet" href="assets/css/brand.css?v=3">
   <!-- يطبّق الوضع الفاتح قبل ظهور الصفحة لمنع الوميض -->
-  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+  <script src="assets/js/theme-init.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -36,13 +35,13 @@
       <h1 class="h1">ويندوز <span class="hl">أسرع وأنظف</span><br>بأمر واحد فقط</h1>
       <p class="lead">ثبّت برامجك دفعة واحدة، وأوقف ما يبطئ جهازك، وتحكّم في التحديثات، من نافذة عربية واحدة، مجانًا وبلا تثبيت.</p>
 
-      <!-- صندوق الأمر: النص يأتي من config.js عبر data-cmd -->
+      <!-- صندوق الأمر: config.js يستبدل النص عبر data-cmd؛ النسخة هنا تحجز مكانه قبل تحميل السكربت (CLS) وتظهر دون جافاسكربت -->
       <div class="cmd reveal">
         <div class="cmd__bar">
           <span class="cmd__title"><i data-icon="terminal"></i>الصقه في PowerShell بصلاحية المسؤول</span>
           <button class="copy-btn" data-copy><i data-icon="copy"></i>نسخ الأمر</button>
         </div>
-        <pre data-cmd></pre>
+        <pre data-cmd>iex ([Text.Encoding]::UTF8.GetString((New-Object Net.WebClient).DownloadData('https://raw.githubusercontent.com/wasv3zo-cloud/winutil-ar/release/winutil.ps1')).TrimStart([char]0xFEFF))</pre>
       </div>
 
       <div class="hero__meta">
@@ -58,7 +57,7 @@
       </div>
 
       <div class="frame hero__shot reveal">
-        <img src="img/2-tweaks.jpg" alt="واجهة التحسينات في أداة WinUtil العربي" width="1275" height="978" data-zoom fetchpriority="high">
+        <picture><source type="image/webp" srcset="img/2-tweaks-640.webp 640w, img/2-tweaks.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/2-tweaks.jpg" data-full="img/2-tweaks.webp" alt="واجهة التحسينات في أداة WinUtil العربي" width="1275" height="978" data-zoom fetchpriority="high"></picture>
       </div>
 
       <!-- شريط الأرقام: يبني الثقة بسرعة -->
@@ -124,27 +123,27 @@
       </div>
 
       <div class="tab-panel split" id="p1" role="tabpanel" aria-labelledby="t1">
-        <div class="frame"><img src="img/1-install.jpg" alt="قسم التثبيت" width="1272" height="972" data-zoom></div>
+        <div class="frame"><picture><source type="image/webp" srcset="img/1-install-640.webp 640w, img/1-install.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/1-install.jpg" data-full="img/1-install.webp" alt="قسم التثبيت" width="1272" height="972" data-zoom loading="lazy"></picture></div>
         <div><h3 class="h2">التثبيت</h3><p class="muted">مكتبة ضخمة من البرامج مرتبة في فئات: المتصفحات، والتواصل، والتطوير، والألعاب.</p>
           <ul class="checks"><li>بحث فوري عن أي برنامج</li><li>تثبيت أو تحديث عدة برامج معًا</li><li>تصدير قائمتك لجهاز آخر</li></ul></div>
       </div>
       <div class="tab-panel split" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-        <div class="frame"><img src="img/2-tweaks.jpg" alt="قسم التحسينات" width="1275" height="978" data-zoom loading="lazy"></div>
+        <div class="frame"><picture><source type="image/webp" srcset="img/2-tweaks-640.webp 640w, img/2-tweaks.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/2-tweaks.jpg" data-full="img/2-tweaks.webp" alt="قسم التحسينات" width="1275" height="978" data-zoom loading="lazy"></picture></div>
         <div><h3 class="h2">التحسينات</h3><p class="muted">قلب الأداة: تعديلات مجرّبة تجعل ويندوز أخف وأكثر خصوصية.</p>
           <ul class="checks"><li>إعدادان جاهزان: «قياسي» و«أساسي»</li><li>إيقاف التتبع والإعلانات داخل النظام</li><li>زر تراجع لكل تحسين</li></ul></div>
       </div>
       <div class="tab-panel split" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-        <div class="frame"><img src="img/3-config.jpg" alt="قسم الإعدادات" width="1274" height="977" data-zoom loading="lazy"></div>
+        <div class="frame"><picture><source type="image/webp" srcset="img/3-config-640.webp 640w, img/3-config.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/3-config.jpg" data-full="img/3-config.webp" alt="قسم الإعدادات" width="1274" height="977" data-zoom loading="lazy"></picture></div>
         <div><h3 class="h2">الإعدادات</h3><p class="muted">اختصارات لميزات ويندوز المخفية وإصلاحاته السريعة.</p>
           <ul class="checks"><li>تفعيل ميزات مثل WSL وHyper-V</li><li>إصلاح الشبكة والتحديثات بضغطة</li><li>فتح لوحات التحكم القديمة مباشرة</li></ul></div>
       </div>
       <div class="tab-panel split" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
-        <div class="frame"><img src="img/4-updates.jpg" alt="قسم التحديثات" width="1274" height="973" data-zoom loading="lazy"></div>
+        <div class="frame"><picture><source type="image/webp" srcset="img/4-updates-640.webp 640w, img/4-updates.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/4-updates.jpg" data-full="img/4-updates.webp" alt="قسم التحديثات" width="1274" height="973" data-zoom loading="lazy"></picture></div>
         <div><h3 class="h2">التحديثات</h3><p class="muted">أنت من يقرر متى يُحدَّث جهازك وكيف.</p>
           <ul class="checks"><li>الإعداد الافتراضي من مايكروسوفت</li><li>تحديثات الأمان فقط (موصى به)</li><li>إيقاف مؤقت عند الحاجة</li></ul></div>
       </div>
       <div class="tab-panel split" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
-        <div class="frame"><img src="img/5-win11.jpg" alt="منشئ ويندوز 11" width="1272" height="967" data-zoom loading="lazy"></div>
+        <div class="frame"><picture><source type="image/webp" srcset="img/5-win11-640.webp 640w, img/5-win11.webp 1275w" sizes="(max-width: 720px) calc(100vw - 32px), 1100px"><img src="img/5-win11.jpg" data-full="img/5-win11.webp" alt="منشئ ويندوز 11" width="1272" height="967" data-zoom loading="lazy"></picture></div>
         <div><h3 class="h2">منشئ ويندوز 11</h3><p class="muted">نسخة تثبيت نظيفة من ملف ISO الرسمي.</p>
           <ul class="checks"><li>إزالة البرامج المثبّتة مسبقًا</li><li>تجاوز بعض متطلبات التثبيت</li><li>حفظها ملف ISO أو على فلاشة</li></ul></div>
       </div>
@@ -181,7 +180,7 @@
 <!-- التذييل: يُبنى تلقائيًا من config.js -->
 <footer id="site-footer"></footer>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="assets/js/config.js?v=6"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>
