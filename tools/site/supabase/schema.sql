@@ -87,9 +87,35 @@ alter table public.user_configs enable row level security;
 drop policy if exists "own rows: read" on public.user_configs;
 drop policy if exists "own rows: insert" on public.user_configs;
 drop policy if exists "own rows: delete" on public.user_configs;
-create policy "own rows: read"   on public.user_configs for select to authenticated using ((select auth.uid()) = user_id);
-create policy "own rows: insert" on public.user_configs for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "own rows: delete" on public.user_configs for delete to authenticated using ((select auth.uid()) = user_id);
+-- الحساب المحظور (Ban) أو المحذوف يُمنع فورًا، حتى لو بقي رمز جلسته صالحًا حتى انتهائه
+create or replace function public.is_active_user() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.users u
+                 where u.id = (select auth.uid()) and u.deleted_at is null
+                   and (u.banned_until is null or u.banned_until <= now()))
+$$;
+revoke all on function public.is_active_user() from public, anon;
+grant execute on function public.is_active_user() to authenticated;
+
+-- حالة حساب المستخدم نفسه فقط، ليعرض الموقع سبب الطرد ومدة الحظر
+create or replace function public.account_status() returns json
+language sql stable security definer set search_path = '' as $$
+  select case
+    when u.id is null or u.deleted_at is not null then json_build_object('active', false, 'deleted', true)
+    when u.banned_until > now() then json_build_object('active', false, 'banned_until', u.banned_until)
+    else json_build_object('active', true)
+  end
+  from (select 1) one left join auth.users u on u.id = (select auth.uid())
+$$;
+revoke all on function public.account_status() from public, anon;
+grant execute on function public.account_status() to authenticated;
+
+create policy "own rows: read"   on public.user_configs for select to authenticated
+  using ((select auth.uid()) = user_id and (select public.is_active_user()));
+create policy "own rows: insert" on public.user_configs for insert to authenticated
+  with check ((select auth.uid()) = user_id and (select public.is_active_user()));
+create policy "own rows: delete" on public.user_configs for delete to authenticated
+  using ((select auth.uid()) = user_id and (select public.is_active_user()));
 
 -- المفاتيح تُنظَّف قبل الحفظ كما في الإعدادات المختصرة، وحد أقصى 50 إعدادًا لكل مستخدم
 create or replace function public._user_configs_guard() returns trigger
