@@ -135,3 +135,46 @@ revoke all on function public._user_configs_guard() from public, anon, authentic
 
 revoke all on public.user_configs from anon, authenticated;
 grant select, insert, delete on public.user_configs to authenticated;
+
+-- ===== 5. إشعار بريدي للمالك عند تسجيل مستخدم جديد =====
+-- يُرسَل عبر Resend بطلب غير متزامن (pg_net)، فلا يتأخر التسجيل ولا يفشل إن تعطّل البريد.
+-- المفتاح وعنوان المالك في الخزنة (Vault) لا في الكود:
+--   select vault.create_secret('re_…', 'resend_api_key');
+--   select vault.create_secret('you@example.com', 'notify_email');
+-- إن لم يوجدا لا يُرسل شيء.
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public._notify_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  api_key text; owner text; total bigint; who text;
+begin
+  select decrypted_secret into api_key from vault.decrypted_secrets where name = 'resend_api_key';
+  select decrypted_secret into owner   from vault.decrypted_secrets where name = 'notify_email';
+  if api_key is null or owner is null then return new; end if;
+  select count(*) into total from auth.users;
+  who := replace(replace(replace(coalesce(new.email, 'بلا بريد'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;');
+  perform net.http_post(
+    url     := 'https://api.resend.com/emails',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || api_key, 'Content-Type', 'application/json'),
+    body    := jsonb_build_object(
+      'from',    'WinUtil العربي <onboarding@resend.dev>',
+      'to',      jsonb_build_array(owner),
+      'subject', 'مستخدم جديد في WinUtil العربي: ' || coalesce(new.email, ''),
+      'html',    '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8">'
+                 || '<h2 style="color:#16A34A;margin:0 0 12px">سجّل مستخدم جديد</h2>'
+                 || '<p><b>البريد:</b> <span dir="ltr">' || who || '</span></p>'
+                 || '<p><b>الوقت:</b> ' || to_char(new.created_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD HH24:MI') || ' بتوقيت الرياض</p>'
+                 || '<p><b>عدد المستخدمين الآن:</b> ' || total || '</p>'
+                 || '<p style="color:#666;font-size:13px">لإدارة الحسابات أو حظرها: لوحة Supabase ← Authentication ← Users</p></div>'
+    )
+  );
+  return new;
+exception when others then
+  return new;   -- البريد ثانوي: لا يمنع التسجيل أبدًا
+end $$;
+revoke all on function public._notify_new_user() from public, anon, authenticated;
+
+drop trigger if exists notify_new_user on auth.users;
+create trigger notify_new_user after insert on auth.users
+  for each row execute function public._notify_new_user();
