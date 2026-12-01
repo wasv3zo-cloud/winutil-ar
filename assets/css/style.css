@@ -772,3 +772,50 @@ body::before {
 .brand { white-space: nowrap; }
 @media (max-width: 480px) { .header__actions a[href*="github.com"] { display: none; } }
 @media (max-width: 360px) { #themeBtn { display: none; } .brand { font-size: 15px; } }
+
+/* ===== الزائر بلا حساب (.is-guest من theme-init.js قبل الرسم) ===== */
+.is-guest .member-only, html:not(.is-guest) .guest-only { display: none !important; }
+.footer--guest { margin-top: 0; padding: 22px 0; }
+.footer--guest .footer__bottom { border-top: 0; margin-top: 0; padding-top: 0; align-items: center; }
+
+/* صفحة الدخول: تعريف ومزايا بجانب بطاقة الدخول، والبطاقة بعد العنوان مباشرة على الجوال */
+.auth-section { position: relative; isolation: isolate; padding: clamp(32px, 6vw, 80px) 0 clamp(40px, 6vw, 72px); }
+.auth-section::before { content: ""; position: absolute; inset: -120px 0 auto; height: 560px; z-index: -1;
+  background: radial-gradient(ellipse 55% 50% at 70% 40%, rgba(34,197,94,.16), transparent 70%); }
+.auth-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 430px); grid-template-areas: "head side" "points side";
+  column-gap: clamp(32px, 6vw, 80px); row-gap: 28px; align-items: start; }
+.auth-head { grid-area: head; align-self: end; }
+.auth-side { grid-area: side; align-self: center; }
+.auth-points { grid-area: points; align-self: start; }
+.auth-tag { gap: 6px; color: var(--brand); border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+.auth-tag svg { width: 14px; height: 14px; }
+.auth-title { font-size: clamp(32px, 4.8vw, 54px); line-height: 1.25; margin-top: 16px; }
+.auth-lead { margin-top: 16px; font-size: 17px; }
+.auth-points { list-style: none; padding: 0; display: grid; gap: 18px; }
+.auth-points li { display: flex; gap: 14px; align-items: flex-start; }
+.auth-points .ico { width: 42px; height: 42px; border-radius: 12px; margin: 0; flex-shrink: 0; }
+.auth-points .ico svg { width: 20px; height: 20px; }
+.auth-points b { display: block; font-size: 16px; }
+.auth-points p { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+.auth-side .account__card { box-shadow: var(--shadow); padding: 26px; }
+.auth-side .tabs { width: 100%; }
+.auth-side .tab { flex: 1; justify-content: center; }
+.auth-forgot { display: block; margin: 10px auto 0; }
+.auth-privacy { display: flex; gap: 8px; align-items: flex-start; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.auth-privacy svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 3px; color: var(--brand); }
+@media (max-width: 880px) {
+  .auth-grid { grid-template-columns: 1fr; grid-template-areas: "head" "side" "points"; text-align: center; }
+  .auth-head .lead { margin-inline: auto; }
+  .auth-side { width: 100%; max-width: 460px; margin-inline: auto; text-align: start; }
+  .auth-points { max-width: 460px; margin-inline: auto; text-align: start; }
+}
+.auth-side .tabs { margin: 0 0 6px; }
+/* زر نصي من نوع <button>: بلا خلفية المتصفح الافتراضية */
+button.btn--link { background: none; }
+.auth-forgot { padding: 6px 4px; }
+.auth-forgot:hover { text-decoration: underline !important; }
+/* خانات الدخول أكبر وأوضح من خانات الاستوديو */
+.account__card .field input { font: 15px var(--font-body); padding: 12px 14px; border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
+.account__card .field input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.account__card .field input::placeholder { color: var(--muted); opacity: .6; }
+.account__card .field { font-weight: 600; }

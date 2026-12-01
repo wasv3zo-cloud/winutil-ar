@@ -13,81 +13,95 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.css?v=8">
+  <link rel="stylesheet" href="../assets/css/style.css?v=9">
   <link rel="stylesheet" href="../assets/css/brand.css?v=3">
-  <script src="../assets/js/theme-init.js"></script>
+  <script src="../assets/js/theme-init.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header id="site-header"></header>
 
 <main id="main">
-  <section class="page-hero">
-    <div class="wrap">
-      <div class="crumbs"><a href="../">الرئيسية</a> / <span>حسابي</span></div>
-      <h1 class="h1" style="font-size:clamp(30px,5vw,50px)" id="accTitle">حسابك في <span class="hl">WinUtil العربي</span></h1>
-      <p class="lead" style="margin:16px auto 0" id="accLead">خدمات الموقع متاحة للمسجّلين فقط. سجّل الدخول أو أنشئ حسابًا مجانيًا لتستخدم المنشئ وتحفظ إعداداتك وترجع إليها من أي جهاز.</p>
+  <!-- ===== للزائر: تعريف قصير + بطاقة الدخول (تُخفى للمسجّل عبر .is-guest) ===== -->
+  <section class="auth-section guest-only">
+    <div class="wrap auth-grid">
+      <div class="auth-head">
+        <p class="tag auth-tag"><i data-icon="shield"></i>للمسجّلين فقط · نسخة تجريبية</p>
+        <h1 class="h1 auth-title">ويندوز <span class="hl">أسرع وأنظف</span><br>بأمر واحد</h1>
+        <p class="lead auth-lead">أداة عربية مجانية تثبّت برامجك وتوقف ما يبطئ جهازك. سجّل الدخول أو أنشئ حسابًا لتصل إلى خدمات الموقع.</p>
+      </div>
+
+      <div class="auth-side">
+        <!-- يظهر أثناء التحقق من الجلسة -->
+        <p class="muted" id="accLoading" style="text-align:center">جارٍ التحميل…</p>
+
+        <!-- الدخول وإنشاء الحساب -->
+        <div class="card account__card" id="authBox" hidden>
+          <div class="tabs" role="tablist" data-tabs>
+            <button class="tab" role="tab" aria-selected="true" aria-controls="pSignIn" id="tSignIn">تسجيل الدخول</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="pSignUp" id="tSignUp" tabindex="-1">حساب جديد</button>
+          </div>
+
+          <form class="tab-panel" id="pSignIn" role="tabpanel" aria-labelledby="tSignIn" novalidate>
+            <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></label>
+            <label class="field">كلمة المرور<input type="password" name="password" autocomplete="current-password" dir="ltr" required></label>
+            <button class="btn btn--primary mt-s" type="submit">دخول</button>
+            <button class="btn btn--link btn--sm auth-forgot" type="button" id="forgotBtn">نسيت كلمة المرور؟</button>
+          </form>
+
+          <form class="tab-panel" id="pSignUp" role="tabpanel" aria-labelledby="tSignUp" hidden novalidate>
+            <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></label>
+            <label class="field">كلمة المرور (8 أحرف على الأقل)<input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="8" required></label>
+            <label class="field">أعد كتابة كلمة المرور<input type="password" name="password2" autocomplete="new-password" dir="ltr" minlength="8" required></label>
+            <button class="btn btn--primary mt-s" type="submit">أنشئ الحساب</button>
+          </form>
+          <div id="authMsg" role="status" aria-live="polite"></div>
+          <p class="auth-privacy"><i data-icon="shield"></i>نحفظ بريدك وإعداداتك فقط ولا نشاركها مع أحد، وكلمة المرور مشفّرة لا يراها أحد.</p>
+        </div>
+
+        <!-- كلمة مرور جديدة (بعد رابط الاستعادة) -->
+        <form class="card account__card" id="resetBox" hidden novalidate>
+          <h2 class="h3">اختر كلمة مرور جديدة</h2>
+          <label class="field">كلمة المرور الجديدة<input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="8" required></label>
+          <button class="btn btn--primary mt-s" type="submit">احفظ كلمة المرور</button>
+          <div id="resetMsg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <ul class="auth-points">
+        <li><span class="ico"><i data-icon="box"></i></span><div><b>جهّز جهازك بأمر واحد</b><p>اختر برامجك وتحسيناتك من المنشئ، وانسخ أمرًا يطبّقها كلها دفعة واحدة.</p></div></li>
+        <li><span class="ico"><i data-icon="info"></i></span><div><b>اعرف ما يتغيّر قبل أن يتغيّر</b><p>لكل تحسين شرح لما يعدّله في جهازك بالضبط، وطريقة التراجع عنه.</p></div></li>
+        <li><span class="ico"><i data-icon="refresh"></i></span><div><b>إعداداتك محفوظة معك</b><p>احفظها في حسابك وافتحها من أي جهاز متى احتجتها.</p></div></li>
+      </ul>
     </div>
   </section>
 
-  <section class="section section--tight" style="padding-top:0">
+  <!-- ===== للمسجّل: لوحة الحساب ===== -->
+  <section class="page-hero member-only">
+    <div class="wrap">
+      <div class="crumbs"><a href="../">الرئيسية</a> / <span>حسابي</span></div>
+      <h1 class="h1" style="font-size:clamp(30px,5vw,50px)" id="accTitle">إعداداتك <span class="hl">المحفوظة</span></h1>
+    </div>
+  </section>
+  <section class="section section--tight member-only" style="padding-top:0">
     <div class="wrap account">
-
-      <!-- يظهر أثناء التحقق من الجلسة -->
-      <p class="muted" id="accLoading" style="text-align:center">جارٍ التحميل…</p>
-
-      <!-- ===== الدخول وإنشاء الحساب ===== -->
-      <div class="card account__card" id="authBox" hidden>
-        <div class="tabs" role="tablist" data-tabs>
-          <button class="tab" role="tab" aria-selected="true" aria-controls="pSignIn" id="tSignIn">تسجيل الدخول</button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="pSignUp" id="tSignUp" tabindex="-1">حساب جديد</button>
-        </div>
-
-        <form class="tab-panel" id="pSignIn" role="tabpanel" aria-labelledby="tSignIn" novalidate>
-          <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" required></label>
-          <label class="field">كلمة المرور<input type="password" name="password" autocomplete="current-password" dir="ltr" required></label>
-          <button class="btn btn--primary mt-s" type="submit">دخول</button>
-          <button class="btn btn--link btn--sm mt-s" type="button" id="forgotBtn">نسيت كلمة المرور؟</button>
-        </form>
-
-        <form class="tab-panel" id="pSignUp" role="tabpanel" aria-labelledby="tSignUp" hidden novalidate>
-          <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" required></label>
-          <label class="field">كلمة المرور (8 أحرف على الأقل)<input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="8" required></label>
-          <label class="field">أعد كتابة كلمة المرور<input type="password" name="password2" autocomplete="new-password" dir="ltr" minlength="8" required></label>
-          <button class="btn btn--primary mt-s" type="submit">أنشئ الحساب</button>
-          <p class="muted small mt-s">نحفظ بريدك وإعداداتك فقط، ولا نشاركها مع أحد. كلمة المرور تُخزَّن مشفّرة لدى Supabase ولا نراها.</p>
-        </form>
-        <div id="authMsg" role="status" aria-live="polite"></div>
-      </div>
-
-      <!-- ===== كلمة مرور جديدة (بعد رابط الاستعادة) ===== -->
-      <form class="card account__card" id="resetBox" hidden novalidate>
-        <h2 class="h3">اختر كلمة مرور جديدة</h2>
-        <label class="field">كلمة المرور الجديدة<input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="8" required></label>
-        <button class="btn btn--primary mt-s" type="submit">احفظ كلمة المرور</button>
-        <div id="resetMsg" role="status" aria-live="polite"></div>
-      </form>
-
-      <!-- ===== لوحة المستخدم ===== -->
       <div id="dashBox" hidden>
         <div class="account__head">
           <p>دخلت باسم <b dir="ltr" id="accEmail"></b></p>
           <button class="btn btn--ghost btn--sm" id="signOutBtn">تسجيل الخروج</button>
         </div>
-        <h2 class="h3 mt-m">إعداداتي المحفوظة</h2>
         <div id="cfgList" class="cfg-list"><p class="muted">جارٍ التحميل…</p></div>
         <a class="btn btn--primary mt-m" href="../build/"><i data-icon="box"></i>أنشئ إعدادًا جديدًا</a>
         <div id="dashMsg" role="status" aria-live="polite"></div>
       </div>
-
     </div>
   </section>
 </main>
 
 <footer id="site-footer"></footer>
 <script src="../assets/js/config.js?v=8"></script>
-<script src="../assets/js/main.js?v=8"></script>
+<script src="../assets/js/main.js?v=9"></script>
 <script src="../assets/js/auth.js?v=3"></script>
-<script src="../assets/js/account.js?v=3"></script>
+<script src="../assets/js/account.js?v=4"></script>
 </body>
 </html>

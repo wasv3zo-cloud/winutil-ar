@@ -89,8 +89,21 @@
       .map((l) => `<a href="${ROOT}${l.href}"${section && l.href.startsWith(section + '/') ? ' aria-current="page"' : ''}>${l.label}</a>`)
       .join('');
 
+    // الزائر بلا حساب لا يرى إلا صفحة «حسابي»: شعار وزر الوضع فقط، بلا قائمة ولا روابط لصفحات مقفلة
+    const guest = document.documentElement.classList.contains('is-guest');
     const header = $('#site-header');
-    if (header) {
+    if (header && guest) {
+      header.className = 'header';
+      header.innerHTML = `
+        <div class="wrap header__in">
+          <a class="brand" href="${ROOT}account/" aria-label="${S.name}">
+            <span class="brand__mark">${icon('logo')}</span>${S.name}
+          </a>
+          <div class="header__actions">
+            <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن">${icon('sun')}</button>
+          </div>
+        </div>`;
+    } else if (header) {
       header.className = 'header';
       header.innerHTML = `
         <div class="wrap header__in">
@@ -110,7 +123,14 @@
     }
 
     const footer = $('#site-footer');
-    if (footer) {
+    if (footer && guest) {
+      footer.className = 'footer footer--guest';
+      footer.innerHTML = `
+        <div class="wrap footer__bottom">
+          <span>${S.footer || ''}</span>
+          <a href="${S.repo}" target="_blank" rel="noopener">الكود مفتوح المصدر على GitHub</a>
+        </div>`;
+    } else if (footer) {
       footer.className = 'footer';
       footer.innerHTML = `
         <div class="wrap">
@@ -132,8 +152,8 @@
         </div>`;
     }
 
-    // الزر العائم لدليل التعديل (لا يظهر داخل صفحة الدليل نفسها)
-    if (section !== 'cheatsheet') {
+    // الزر العائم لدليل التعديل (لا يظهر داخل صفحة الدليل نفسها، ولا للزائر)
+    if (section !== 'cheatsheet' && !guest) {
       document.body.insertAdjacentHTML('beforeend',
         `<a class="fab" href="${ROOT}cheatsheet/" aria-label="دليل تعديل الموقع">${icon('edit')}<span>دليل التعديل</span></a>`);
     }
@@ -173,8 +193,8 @@
       btn.setAttribute('aria-expanded', open);
       btn.innerHTML = icon(open ? 'close' : 'menu');
     });
-    // إغلاق القائمة عند اختيار رابط
-    $$('a', nav).forEach((a) => a.addEventListener('click', () => {
+    // إغلاق القائمة عند اختيار رابط (لا قائمة للزائر بلا حساب)
+    if (nav) $$('a', nav).forEach((a) => a.addEventListener('click', () => {
       nav.classList.remove('open'); btn?.setAttribute('aria-expanded', 'false');
       if (btn) btn.innerHTML = icon('menu');
     }));
@@ -438,7 +458,7 @@
   initReveal();
   initFaqSearch();
   initToc();
-  initSearch();
+  if (!document.documentElement.classList.contains('is-guest')) initSearch();   // البحث يدل على صفحات مقفلة
   initLibFilter();
   initBuildInfo();
   initMobile();

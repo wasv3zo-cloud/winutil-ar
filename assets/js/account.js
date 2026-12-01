@@ -15,8 +15,15 @@
     return n.startsWith(BASE) && !n.startsWith('//') && !n.includes('\\') && !n.startsWith(BASE + 'account/') ? n : '';
   })();
   const afterLogin = (fallback) => { if (nextUrl) location.replace(nextUrl); else fallback(); };
-  // سبب التحويل من صفحة أخرى (انتهاء الجلسة أو الحظر)
-  let kick = ''; try { kick = sessionStorage.getItem('winutil-kick') || ''; sessionStorage.removeItem('winutil-kick'); } catch (e) {}
+  // سبب التحويل من صفحة أخرى (انتهاء الجلسة أو الحظر)، وإشعار مؤجَّل من تحميل سابق
+  const take = (k) => { try { const v = sessionStorage.getItem(k) || ''; sessionStorage.removeItem(k); return v; } catch (e) { return ''; } };
+  const kick = take('winutil-kick'), pendingToast = take('winutil-toast');
+  if (pendingToast) setTimeout(() => toast(pendingToast), 300);
+
+  // للزائر والمسجّل تخطيطان مختلفان (الشريط العلوي والصفحة)، تحددهما theme-init.js قبل الرسم.
+  // عند تغيّر الحالة (دخول، خروج، طرد) يُعاد تحميل الصفحة لتظهر بالتخطيط الصحيح.
+  const guestLayout = document.documentElement.classList.contains('is-guest');
+  const reload = (key, text) => { try { if (text) sessionStorage.setItem(key, text); } catch (e) {} location.replace(location.pathname); };
 
   if (!A || !A.enabled) { show('#authBox'); msg('#authMsg', 'الحسابات غير مفعّلة في هذا الموقع حاليًا.'); return; }
 
@@ -24,15 +31,19 @@
   let link = null;
   try { link = await A.consumeHash(); } catch (e) { link = { error: e.message }; }
 
-  async function dashboard() {
+  async function dashboard(welcome) {
+    if (guestLayout) return reload('winutil-toast', welcome || '');
     const u = A.user(); if (!u) return showAuth();
     try { if (!(await A.active())) throw new Error(A.lastError() || 'انتهت الجلسة. سجّل الدخول مجددًا.'); }
-    catch (e) { showAuth(); msg('#authMsg', e.message); return; }
+    catch (e) { return showAuth(e.message); }
     $('#accEmail').textContent = u.email || '';
-    $('#accTitle').textContent = 'إعداداتك المحفوظة';
     show('#dashBox'); renderList();
+    if (welcome) toast(welcome);
   }
-  function showAuth() { show('#authBox'); }
+  function showAuth(text) {
+    if (!guestLayout) return reload('winutil-kick', text || '');
+    show('#authBox'); if (text) msg('#authMsg', text);
+  }
 
   // رابط المنشئ يعيد الاختيارات نفسها (#a=…&t=…)
   const builderLink = (keys) => {
@@ -55,7 +66,7 @@
       }).join('') : '<p class="muted">لا توجد إعدادات محفوظة بعد. اختر ما تريد في المنشئ ثم اضغط «احفظ في حسابي».</p>';
     } catch (e) {
       box.innerHTML = ''; msg('#dashMsg', e.message);
-      try { await A.active(); } catch (err) { showAuth(); msg('#authMsg', err.message); }
+      try { await A.active(); } catch (err) { showAuth(err.message); }
     }
   }
 
@@ -68,7 +79,7 @@
     catch (err) { b.disabled = false; msg('#dashMsg', err.message); }
   });
 
-  $('#signOutBtn').addEventListener('click', async () => { await A.signOut(); msg('#authMsg', ''); $('#accTitle').innerHTML = 'حسابك في <span class="hl">WinUtil العربي</span>'; showAuth(); toast('سجّلت الخروج'); });
+  $('#signOutBtn').addEventListener('click', async () => { await A.signOut(); reload('winutil-toast', 'سجّلت الخروج'); });
 
   const valid = (email, pass) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'اكتب بريدًا إلكترونيًا صحيحًا.';
@@ -80,7 +91,7 @@
     e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
     const bad = valid(email, pass); if (bad) return msg('#authMsg', bad);
     busy(f, true); msg('#authMsg', '');
-    try { await A.signIn(email, pass); f.reset(); afterLogin(() => { dashboard(); toast('أهلًا بك'); }); }
+    try { await A.signIn(email, pass); f.reset(); afterLogin(() => dashboard('أهلًا بك')); }
     catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
 
@@ -91,7 +102,7 @@
     busy(f, true); msg('#authMsg', '');
     try {
       const r = await A.signUp(email, pass); f.reset();
-      if (r.signedIn) afterLogin(() => { dashboard(); toast('أُنشئ حسابك'); });
+      if (r.signedIn) afterLogin(() => dashboard('أُنشئ حسابك، أهلًا بك'));
       else msg('#authMsg', `أرسلنا رابط التفعيل إلى ${email}. افتحه من بريدك ثم سجّل الدخول. لم يصل؟ افحص مجلد الرسائل غير المرغوبة.`, true);
     } catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
@@ -107,23 +118,22 @@
     e.preventDefault(); const f = e.target, pass = f.password.value;
     if (pass.length < 8) return msg('#resetMsg', 'كلمة المرور 8 أحرف على الأقل.');
     busy(f, true);
-    try { await A.updatePassword(pass); f.reset(); toast('غُيّرت كلمة المرور'); afterLogin(dashboard); }
+    try { await A.updatePassword(pass); f.reset(); afterLogin(() => dashboard('غُيّرت كلمة المرور')); }
     catch (err) { msg('#resetMsg', err.message); } finally { busy(f, false); }
   });
 
   // طُرد أثناء فتح الصفحة (حظر أو حذف): يعود نموذج الدخول ومعه السبب والمدة
-  window.addEventListener('auth:kicked', (e) => { showAuth(); msg('#authMsg', e.detail); $('#accTitle').innerHTML = 'حسابك في <span class="hl">WinUtil العربي</span>'; });
+  window.addEventListener('auth:kicked', (e) => showAuth(e.detail));
 
   // البداية
-  if (link && link.error) { showAuth(); msg('#authMsg', link.error); return; }
+  if (link && link.error) return showAuth(link.error);
   if (link && link.type === 'recovery') { show('#resetBox'); return; }
   if (await A.session()) {
-    if (nextUrl && !link) { try { if (await A.active()) return location.replace(nextUrl); } catch (e) { showAuth(); msg('#authMsg', e.message); return; } }
-    dashboard(); if (link) toast('فُعّل حسابك');
+    if (nextUrl && !link) { try { if (await A.active()) return location.replace(nextUrl); } catch (e) { return showAuth(e.message); } }
+    dashboard(link ? 'فُعّل حسابك' : '');
   } else {
-    showAuth();
     const why = kick || A.lastError();
-    if (why) msg('#authMsg', why);
-    else if (nextUrl) msg('#authMsg', 'سجّل الدخول أو أنشئ حسابًا لاستخدام خدمات الموقع.', true);
+    showAuth(why);
+    if (!why && nextUrl) msg('#authMsg', 'سجّل الدخول أو أنشئ حسابًا لاستخدام خدمات الموقع.', true);
   }
 })();
