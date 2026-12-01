@@ -14,6 +14,12 @@ window.SITE = {
   command:
     "iex ([Text.Encoding]::UTF8.GetString((New-Object Net.WebClient).DownloadData('https://raw.githubusercontent.com/wasv3zo-cloud/winutil-ar/release/winutil.ps1')).TrimStart([char]0xFEFF))",
 
+  /* قاعدة البيانات (Supabase) للأوامر المختصرة والإحصاءات المجهولة.
+     المفتاح هنا هو «المفتاح العام» (publishable) ومكانه الطبيعي في الموقع؛ لا تضع هنا مفتاح service_role أبدًا.
+     اتركهما فارغين لتعطيل الميزة، فيعمل المنشئ بالأمر الكامل كما كان. */
+  supabaseUrl: 'https://aqjilzpwolxahgnnoihd.supabase.co',
+  supabaseKey: 'sb_publishable_r4rqcqA8ptY1eWzO9g8UJw_sj36vndK',
+
   /* رابط مستودع الأداة على GitHub */
   repo: 'https://github.com/wasv3zo-cloud/winutil-ar',
 

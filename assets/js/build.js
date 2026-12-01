@@ -146,7 +146,7 @@
       || (tweaks.find((x) => x.id === k) || {}).title || k;
     $('#sumChips').innerHTML = [...picked].slice(0, 30).map((k) =>
       `<button class="sum-chip" data-k="${esc(k)}" title="إزالة">${esc(name(k))} ×</button>`).join('') + (picked.size > 30 ? `<span class="muted small">+${picked.size - 30}</span>` : '');
-    ['#dlBtn', '#cmdBtn', '#shareBtn'].forEach((id) => { $(id).disabled = !picked.size; });
+    ['#dlBtn', '#cmdBtn', '#shareBtn', '#shortBtn'].forEach((id) => { const b = $(id); if (b) b.disabled = !picked.size; });
     writeUrl();
   }
 
@@ -217,10 +217,40 @@
     a.href = URL.createObjectURL(new Blob([configJson()], { type: 'application/json' }));
     a.download = CONFIG_NAME; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast('حُمِّل ملف الإعداد');
+    toast('حُمِّل ملف الإعداد'); track('download');
   });
-  $('#cmdBtn').addEventListener('click', async () => { await copy(command()); toast('نُسخ الأمر — الصقه في PowerShell كمسؤول'); });
-  $('#shareBtn').addEventListener('click', async () => { await copy(location.href); toast('نُسخ رابط الإعداد'); });
+  $('#cmdBtn').addEventListener('click', async () => { await copy(command()); toast('نُسخ الأمر — الصقه في PowerShell كمسؤول'); track('copy_full'); });
+  $('#shareBtn').addEventListener('click', async () => { await copy(location.href); toast('نُسخ رابط الإعداد'); track('share'); });
+
+  /* ---------- 6. قاعدة البيانات (اختيارية): أمر مختصر + إحصاءات مجهولة ----------
+     تعمل فقط إن وُضع رابط Supabase ومفتاحه العام في config.js. الزائر لا يصل إلى
+     الجداول، بل إلى دوال تتحقق من المفاتيح (tools/site/supabase/schema.sql في الفرع main). */
+  const SB = (S.supabaseUrl || '').replace(/\/$/, ''), SBK = S.supabaseKey || '';
+  const keysNow = () => [...picked].filter((k) => /^[A-Za-z0-9_]+$/.test(k));
+  const rpc = (fn, body, keepalive) => fetch(`${SB}/rest/v1/rpc/${fn}`, {
+    method: 'POST', keepalive, headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  // إحصاء مجهول: نوع الحدث والعناصر فقط، ولا ينتظره الزائر ولا يعطّله إن فشل
+  function track(kind) { if (SB && SBK) rpc('track', { p_kind: kind, p_keys: kind === 'share' ? [] : keysNow() }, true).catch(() => {}); }
+  const shortCommand = (id) => `$c = "$env:TEMP\\${CONFIG_NAME}"; irm '${SB}/rest/v1/rpc/get_config?p_id=${id}' -Headers @{apikey='${SBK}'} -OutFile $c; ` +
+    `iex "& { $(${LOADER}) } -Config '$c'"`;
+  const shortBtn = $('#shortBtn');
+  // الأمر المختصر طوله ثابت (نحو 370 حرفًا)، فلا يظهر زره إلا حين يطول الأمر الكامل عنه بوضوح
+  const SHORT_FROM = 600;
+  if (shortBtn && SB && SBK) {
+    new MutationObserver(() => { shortBtn.hidden = command().length < SHORT_FROM; }).observe($('#sumText'), { childList: true, characterData: true, subtree: true });
+    shortBtn.hidden = command().length < SHORT_FROM;
+    shortBtn.addEventListener('click', async () => {
+      shortBtn.disabled = true;
+      try {
+        const r = await rpc('save_config', { p_keys: keysNow() });
+        const id = r.ok ? await r.json() : '';
+        if (!/^[a-f0-9]{10}$/.test(id)) throw new Error('bad id');
+        await copy(shortCommand(id)); toast('نُسخ الأمر المختصر — الصقه في PowerShell كمسؤول'); track('copy_short');
+      } catch (e) {
+        await copy(command()); toast('تعذّر الاتصال بقاعدة البيانات، فنسخنا الأمر الكامل بدلًا منه');
+      } finally { shortBtn.disabled = !picked.size; }
+    });
+  }
 
   // الإعداد يُحفظ في الرابط نفسه (#a=…&t=…)، فيمكن مشاركته أو الرجوع إليه
   function writeUrl() {

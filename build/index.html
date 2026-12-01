@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-root="../">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://aqjilzpwolxahgnnoihd.supabase.co; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>منشئ الإعداد — WinUtil العربي</title>
   <meta name="description" content="اختر برامجك وتحسيناتك من الموقع، وجهّز جهازك كاملًا بأمر واحد.">
@@ -74,6 +74,7 @@
       <div class="sum-chips" id="sumChips"></div>
       <div class="sum-actions">
         <button class="btn btn--primary" id="cmdBtn" disabled><i data-icon="terminal"></i>انسخ أمر التشغيل</button>
+        <button class="btn btn--ghost" id="shortBtn" disabled hidden><i data-icon="terminal"></i>انسخ أمرًا مختصرًا</button>
         <button class="btn btn--ghost" id="dlBtn" disabled><i data-icon="file"></i>حمّل ملف الإعداد (اختياري)</button>
         <button class="btn btn--link btn--sm" id="shareBtn" disabled><i data-icon="globe"></i>انسخ رابطًا لهذا الإعداد</button>
       </div>
@@ -83,9 +84,9 @@
 </main>
 
 <footer id="site-footer"></footer>
-<script src="../assets/js/config.js?v=6"></script>
+<script src="../assets/js/config.js?v=7"></script>
 <script src="../assets/js/main.js?v=6"></script>
 <!-- منطق المنشئ: البيانات تأتي من assets/data (يولّدها البناء التلقائي من ملفات الأداة) -->
-<script src="../assets/js/build.js?v=6"></script>
+<script src="../assets/js/build.js?v=7"></script>
 </body>
 </html>
