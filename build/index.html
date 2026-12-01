@@ -13,7 +13,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <link rel="stylesheet" href="../assets/css/style.css?v=7">
   <link rel="stylesheet" href="../assets/css/brand.css?v=3">
   <script src="../assets/js/theme-init.js"></script>
 </head>
@@ -78,6 +78,12 @@
         <button class="btn btn--ghost" id="dlBtn" disabled><i data-icon="file"></i>حمّل ملف الإعداد (اختياري)</button>
         <button class="btn btn--link btn--sm" id="shareBtn" disabled><i data-icon="globe"></i>انسخ رابطًا لهذا الإعداد</button>
       </div>
+      <!-- الحفظ في الحساب: يظهر النموذج لمن سجّل الدخول، والتلميح لغيره (build.js) -->
+      <form class="save-acc" id="saveAcc" hidden>
+        <input id="saveName" maxlength="60" placeholder="اسم الإعداد، مثل: جهاز العمل" aria-label="اسم الإعداد">
+        <button class="btn btn--ghost btn--sm" type="submit" id="saveAccBtn" disabled>احفظ في حسابي</button>
+      </form>
+      <p class="muted small mt-s" id="saveHint" hidden><a href="../account/">سجّل الدخول</a> لحفظ إعداداتك في حسابك وفتحها من أي جهاز.</p>
       <div class="callout callout--warn small"><i data-icon="alert"></i><div>الأمر يحمل إعدادك بداخله ويطبّقه <b>مباشرة دون فتح الأداة</b>. الصقه في PowerShell كمسؤول، ولا تحتاج إلى تنزيل أي ملف.</div></div>
     </aside>
   </div>
@@ -85,8 +91,9 @@
 
 <footer id="site-footer"></footer>
 <script src="../assets/js/config.js?v=7"></script>
-<script src="../assets/js/main.js?v=6"></script>
+<script src="../assets/js/main.js?v=7"></script>
 <!-- منطق المنشئ: البيانات تأتي من assets/data (يولّدها البناء التلقائي من ملفات الأداة) -->
-<script src="../assets/js/build.js?v=7"></script>
+<script src="../assets/js/auth.js?v=1"></script>
+<script src="../assets/js/build.js?v=8"></script>
 </body>
 </html>

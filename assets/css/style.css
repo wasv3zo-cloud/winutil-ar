@@ -743,3 +743,20 @@ i[data-icon] { display: inline-block; width: 16px; height: 16px; flex-shrink: 0;
 .copy-btn i[data-icon] { width: 15px; height: 15px; }
 .callout i[data-icon] { width: 22px; height: 22px; }
 .ico i[data-icon] { width: 24px; height: 24px; }
+
+/* ===== صفحة «حسابي» ===== */
+.account { max-width: 620px; margin-inline: auto; }
+.account__card { padding: 28px; }
+.account__card:hover { transform: none; }
+.account__card .tabs { margin-bottom: 6px; }
+.account__card form .btn--primary { width: 100%; justify-content: center; }
+.account__head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.form-ok { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.4); font-size: 14px; }
+.cfg-list { display: grid; gap: 10px; margin-top: 14px; }
+.cfg-item { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.cfg-item > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.cfg-item b { overflow-wrap: anywhere; }
+.cfg-item__act { display: flex; gap: 6px; align-items: center; }
+.save-acc { display: flex; gap: 8px; margin-top: 10px; }
+.save-acc input { flex: 1; min-width: 0; font: 14px var(--font-body, inherit); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.save-acc input:focus { outline: none; border-color: var(--brand); }

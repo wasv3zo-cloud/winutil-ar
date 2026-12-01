@@ -61,6 +61,7 @@
     chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     logo: '<path d="M4 7l4.5 11L12 10l3.5 8L20 7"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   };
 
   /* تُرجع كود SVG كاملًا لأيقونة بالاسم */
@@ -100,6 +101,7 @@
           <div class="header__actions">
             <button class="icon-btn" id="searchBtn" aria-label="بحث (اختصار /)">${icon('search')}</button>
             <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن">${icon('sun')}</button>
+            <a class="icon-btn" href="${ROOT}account/" aria-label="حسابي"${section === 'account' ? ' aria-current="page"' : ''}>${icon('user')}</a>
             <a class="icon-btn" href="${S.repo}" target="_blank" rel="noopener" aria-label="المستودع على GitHub">${icon('github')}</a>
             <a class="btn btn--primary btn--sm header__cta" href="${ROOT}#run">${icon('terminal')}شغّل الأداة</a>
             <button class="icon-btn menu-toggle" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>

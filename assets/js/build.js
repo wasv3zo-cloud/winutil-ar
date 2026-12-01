@@ -146,7 +146,7 @@
       || (tweaks.find((x) => x.id === k) || {}).title || k;
     $('#sumChips').innerHTML = [...picked].slice(0, 30).map((k) =>
       `<button class="sum-chip" data-k="${esc(k)}" title="إزالة">${esc(name(k))} ×</button>`).join('') + (picked.size > 30 ? `<span class="muted small">+${picked.size - 30}</span>` : '');
-    ['#dlBtn', '#cmdBtn', '#shareBtn', '#shortBtn'].forEach((id) => { const b = $(id); if (b) b.disabled = !picked.size; });
+    ['#dlBtn', '#cmdBtn', '#shareBtn', '#shortBtn', '#saveAccBtn'].forEach((id) => { const b = $(id); if (b) b.disabled = !picked.size; });
     writeUrl();
   }
 
@@ -264,6 +264,22 @@
     (p.get('t') || '').split(',').filter(Boolean).forEach((k) => picked.add('WPFTweaks' + k));
     const add = new URLSearchParams(location.search).get('add');   // من صفحات البرامج: ?add=firefox
     if (add) picked.add('WPFInstall' + add);
+  }
+
+  /* ---------- 7. الحفظ في الحساب (لمن سجّل الدخول في صفحة «حسابي») ---------- */
+  const A = window.Auth;
+  if (A && A.enabled) {
+    A.session().then((s) => {
+      $('#saveAcc').hidden = !s; $('#saveHint').hidden = !!s;
+    });
+    $('#saveAcc').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#saveName').value.trim() || `إعداد ${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn')}`;
+      const btn = $('#saveAccBtn'); btn.disabled = true;
+      try { await A.configs.add(name, keysNow()); $('#saveName').value = ''; toast(`حُفظ «${name}» في حسابك`); }
+      catch (err) { toast(err.message); if (!(await A.session())) { $('#saveAcc').hidden = true; $('#saveHint').hidden = false; } }
+      finally { btn.disabled = !picked.size; }
+    });
   }
 
   async function copy(text) {
