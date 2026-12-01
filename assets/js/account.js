@@ -1,0 +1,107 @@
+/* account.js — صفحة «حسابي»: الدخول، إنشاء الحساب، الاستعادة، والإعدادات المحفوظة */
+(async () => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const show = (id) => ['#accLoading', '#authBox', '#resetBox', '#dashBox'].forEach((x) => { $(x).hidden = x !== id; });
+  const msg = (box, text, ok) => { $(box).innerHTML = text ? `<p class="${ok ? 'form-ok' : 'form-error'}">${esc(text)}</p>` : ''; };
+  const toast = (m) => { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); };
+  const busy = (form, on) => form.querySelectorAll('button, input').forEach((e) => { e.disabled = on; });
+  const A = window.Auth;
+
+  if (!A || !A.enabled) { show('#authBox'); msg('#authMsg', 'الحسابات غير مفعّلة في هذا الموقع حاليًا.'); return; }
+
+  // رابط من البريد: تفعيل الحساب أو استعادة كلمة المرور
+  let link = null;
+  try { link = await A.consumeHash(); } catch (e) { link = { error: e.message }; }
+
+  async function dashboard() {
+    const u = A.user(); if (!u) return showAuth();
+    $('#accEmail').textContent = u.email || '';
+    $('#accTitle').textContent = 'إعداداتك المحفوظة';
+    show('#dashBox'); renderList();
+  }
+  function showAuth() { show('#authBox'); }
+
+  // رابط المنشئ يعيد الاختيارات نفسها (#a=…&t=…)
+  const builderLink = (keys) => {
+    const a = keys.filter((k) => k.startsWith('WPFInstall')).map((k) => k.slice(10));
+    const t = keys.filter((k) => k.startsWith('WPFTweaks')).map((k) => k.slice(9));
+    return '../build/#' + [a.length ? 'a=' + a.join(',') : '', t.length ? 't=' + t.join(',') : ''].filter(Boolean).join('&');
+  };
+  const date = (d) => new Date(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  async function renderList() {
+    const box = $('#cfgList');
+    try {
+      const rows = await A.configs.list();
+      box.innerHTML = rows.length ? rows.map((r) => {
+        const apps = r.keys.filter((k) => k.startsWith('WPFInstall')).length;
+        return `<div class="cfg-item">
+          <div><b>${esc(r.name)}</b><span class="muted small">${apps} برنامج و${r.keys.length - apps} تحسين · ${date(r.created_at)}</span></div>
+          <div class="cfg-item__act"><a class="btn btn--ghost btn--sm" href="${esc(builderLink(r.keys))}">افتح في المنشئ</a>
+          <button class="btn btn--link btn--sm" data-del="${esc(r.id)}" data-name="${esc(r.name)}">حذف</button></div></div>`;
+      }).join('') : '<p class="muted">لا توجد إعدادات محفوظة بعد. اختر ما تريد في المنشئ ثم اضغط «احفظ في حسابي».</p>';
+    } catch (e) {
+      box.innerHTML = ''; msg('#dashMsg', e.message);
+      if (!A.user() || !(await A.session())) showAuth();
+    }
+  }
+
+  // الحذف بضغطتين: الأولى تطلب التأكيد، والثانية تحذف (بدل نافذة confirm)
+  $('#cfgList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'اضغط مجددًا للتأكيد'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'حذف'; }, 4000); return; }
+    b.disabled = true;
+    try { await A.configs.remove(b.dataset.del); toast(`حُذف «${b.dataset.name}»`); renderList(); }
+    catch (err) { b.disabled = false; msg('#dashMsg', err.message); }
+  });
+
+  $('#signOutBtn').addEventListener('click', async () => { await A.signOut(); msg('#authMsg', ''); $('#accTitle').innerHTML = 'حسابك في <span class="hl">WinUtil العربي</span>'; showAuth(); toast('سجّلت الخروج'); });
+
+  const valid = (email, pass) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'اكتب بريدًا إلكترونيًا صحيحًا.';
+    if (pass !== null && pass.length < 8) return 'كلمة المرور 8 أحرف على الأقل.';
+    return '';
+  };
+
+  $('#pSignIn').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
+    const bad = valid(email, pass); if (bad) return msg('#authMsg', bad);
+    busy(f, true); msg('#authMsg', '');
+    try { await A.signIn(email, pass); f.reset(); dashboard(); toast('أهلًا بك'); }
+    catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
+  });
+
+  $('#pSignUp').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
+    const bad = valid(email, pass) || (pass !== f.password2.value ? 'كلمتا المرور غير متطابقتين.' : '');
+    if (bad) return msg('#authMsg', bad);
+    busy(f, true); msg('#authMsg', '');
+    try {
+      const r = await A.signUp(email, pass); f.reset();
+      if (r.signedIn) { dashboard(); toast('أُنشئ حسابك'); }
+      else msg('#authMsg', `أرسلنا رابط التفعيل إلى ${email}. افتحه من بريدك ثم سجّل الدخول. لم يصل؟ افحص مجلد الرسائل غير المرغوبة.`, true);
+    } catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
+  });
+
+  $('#forgotBtn').addEventListener('click', async () => {
+    const email = $('#pSignIn').email.value.trim();
+    if (valid(email, null)) return msg('#authMsg', 'اكتب بريدك في الخانة أولًا، ثم اضغط «نسيت كلمة المرور؟».');
+    try { await A.recover(email); msg('#authMsg', `إن كان ${email} مسجّلًا فسيصله رابط لتعيين كلمة مرور جديدة.`, true); }
+    catch (err) { msg('#authMsg', err.message); }
+  });
+
+  $('#resetBox').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, pass = f.password.value;
+    if (pass.length < 8) return msg('#resetMsg', 'كلمة المرور 8 أحرف على الأقل.');
+    busy(f, true);
+    try { await A.updatePassword(pass); f.reset(); toast('غُيّرت كلمة المرور'); dashboard(); }
+    catch (err) { msg('#resetMsg', err.message); } finally { busy(f, false); }
+  });
+
+  // البداية
+  if (link && link.error) { showAuth(); msg('#authMsg', link.error); return; }
+  if (link && link.type === 'recovery') { show('#resetBox'); return; }
+  if (await A.session()) { dashboard(); if (link) toast('فُعّل حسابك'); }
+  else showAuth();
+})();
