@@ -65,7 +65,8 @@ def slug_of(key, tweak):
 # سياسة أمان المحتوى نفسها في الصفحات المكتوبة يدويًا: لا سكربتات مضمّنة، ولا خوادم خارجية
 CSP = ("default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; "
        "style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; "
-       "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'")
+       "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://aqjilzpwolxahgnnoihd.supabase.co; "
+       "form-action 'self'")
 META_TAIL = " — شرح بالعربية في موقع WinUtil العربي، أداة مجانية لتحسين ويندوز بأمر واحد."
 
 
@@ -98,9 +99,10 @@ def page(title, desc, depth, path, body, scripts=""):
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{root}assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{root}assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{root}assets/css/style.css?v=7">
+  <link rel="stylesheet" href="{root}assets/css/style.css?v=8">
   <link rel="stylesheet" href="{root}assets/css/brand.css?v=3">
   <script src="{root}assets/js/theme-init.js"></script>
+  <script src="{root}assets/js/gate.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -109,8 +111,9 @@ def page(title, desc, depth, path, body, scripts=""):
 {body}
 </main>
 <footer id="site-footer"></footer>
-<script src="{root}assets/js/config.js?v=6"></script>
-<script src="{root}assets/js/main.js?v=7"></script>
+<script src="{root}assets/js/config.js?v=8"></script>
+<script src="{root}assets/js/main.js?v=8"></script>
+<script src="{root}assets/js/auth.js?v=3"></script>
 {scripts}
 </body>
 </html>

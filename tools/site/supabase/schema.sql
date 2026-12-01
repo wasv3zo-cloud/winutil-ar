@@ -1,6 +1,6 @@
 -- قاعدة بيانات موقع WinUtil العربي على Supabase
 -- تُنفَّذ مرة واحدة في محرر SQL. لا تحتاج أي مفتاح سري في الموقع:
--- الزائر لا يصل إلى الجداول مباشرة، بل إلى ثلاث دوال فقط تتحقق من المدخلات.
+-- لا أحد يصل إلى الجداول مباشرة، بل إلى دوال تتحقق من المدخلات؛ الحفظ للمسجّلين فقط.
 
 -- ===== 1. الإعدادات المحفوظة (روابط مختصرة) =====
 -- المعرّف مشتق من محتوى الإعداد نفسه، فالإعداد المكرر لا يُنشئ صفًا جديدًا.
@@ -58,11 +58,13 @@ language sql stable security definer set search_path = public as $$
   select keys from public.configs where id = p_id
 $$;
 
--- الصلاحيات: الزائر المجهول ينفّذ الدوال الثلاث فقط
+-- الصلاحيات: الحفظ والإحصاء للمسجّلين فقط (الموقع مقفل على أصحاب الحسابات)،
+-- والقراءة بالمعرّف مفتوحة لأن أمر PowerShell يجلب الإعداد دون حساب
 revoke all on public.configs, public.events from anon, authenticated;
 revoke all on function public._valid_keys(text[]) from public, anon, authenticated;
-revoke all on function public.save_config(text[]), public.track(text, text[]), public.get_config(text) from public;
-grant execute on function public.save_config(text[]), public.track(text, text[]), public.get_config(text) to anon, authenticated;
+revoke all on function public.save_config(text[]), public.track(text, text[]), public.get_config(text) from public, anon, authenticated;
+grant execute on function public.save_config(text[]), public.track(text, text[]) to authenticated;
+grant execute on function public.get_config(text) to anon, authenticated;
 
 -- ===== 3. عرض للإحصاءات (للمالك من لوحة Supabase) =====
 create or replace view public.stats_top_items with (security_invoker = true) as
