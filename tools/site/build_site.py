@@ -62,6 +62,23 @@ def slug_of(key, tweak):
 
 
 # ---------------------------------------------------------------- القوالب
+# سياسة أمان المحتوى نفسها في الصفحات المكتوبة يدويًا: لا سكربتات مضمّنة، ولا خوادم خارجية
+CSP = ("default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; "
+       "style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; "
+       "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'")
+META_TAIL = " — شرح بالعربية في موقع WinUtil العربي، أداة مجانية لتحسين ويندوز بأمر واحد."
+
+
+def meta_desc(text, low=70, high=155):
+    """وصف للبحث بين 70 و155 حرفًا: يكمل القصير بجملة تعريفية، ويقصّ الطويل عند آخر كلمة."""
+    text = " ".join(str(text).split())
+    if len(text) < low:
+        text = text.rstrip(".،") + META_TAIL
+    if len(text) > high:
+        text = text[:high - 1].rsplit(" ", 1)[0].rstrip("،,.") + "…"
+    return text
+
+
 def page(title, desc, depth, path, body, scripts=""):
     """صفحة كاملة بنفس رأس وتذييل الصفحات اليدوية. depth = عمق المجلد عن الجذر."""
     root = "../" * depth
@@ -69,21 +86,21 @@ def page(title, desc, depth, path, body, scripts=""):
 <html lang="ar" dir="rtl" data-root="{root}">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{CSP}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{E(title)}</title>
-  <meta name="description" content="{E(desc)}">
+  <meta name="description" content="{E(meta_desc(desc))}">
   <link rel="canonical" href="{SITE_URL}{path}">
   <meta property="og:title" content="{E(title)}">
-  <meta property="og:description" content="{E(desc)}">
+  <meta property="og:description" content="{E(meta_desc(desc))}">
   <meta property="og:image" content="{SITE_URL}img/2-tweaks.jpg">
   <meta name="theme-color" content="#07140D">
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/css/style.css?v=5">
+  <link rel="preload" href="{root}assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{root}assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{root}assets/css/style.css?v=6">
   <link rel="stylesheet" href="{root}assets/css/brand.css?v=3">
-  <script>try{{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}}catch(e){{}}</script>
+  <script src="{root}assets/js/theme-init.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -92,8 +109,8 @@ def page(title, desc, depth, path, body, scripts=""):
 {body}
 </main>
 <footer id="site-footer"></footer>
-<script src="{root}assets/js/config.js"></script>
-<script src="{root}assets/js/main.js"></script>
+<script src="{root}assets/js/config.js?v=6"></script>
+<script src="{root}assets/js/main.js?v=6"></script>
 {scripts}
 </body>
 </html>
@@ -371,9 +388,8 @@ def build_data(out, winutil, tweaks_items, app_items, presets):
     (data / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
 
     urls = [u for _, u, _ in pages] + [f"tweaks/{t['slug']}/" for t in tweaks_items] + [f"apps/{a['key']}/" for a in app_items]
-    today = dt.date.today().isoformat()
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+        f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
 
