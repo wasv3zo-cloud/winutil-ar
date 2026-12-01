@@ -71,3 +71,41 @@ create or replace view public.stats_top_items with (security_invoker = true) as
   where kind in ('copy_full', 'copy_short', 'download')
   group by x order by times desc;
 revoke all on public.stats_top_items from anon, authenticated;
+
+-- ===== 4. إعدادات المستخدمين المسجّلين =====
+-- كل مستخدم يرى ويعدّل صفوفه فقط (auth.uid())، ولا يصل غيره إليها.
+create table if not exists public.user_configs (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 60),
+  keys       text[] not null check (cardinality(keys) between 1 and 400),
+  created_at timestamptz not null default now()
+);
+create index if not exists user_configs_user on public.user_configs (user_id, created_at desc);
+alter table public.user_configs enable row level security;
+
+drop policy if exists "own rows: read" on public.user_configs;
+drop policy if exists "own rows: insert" on public.user_configs;
+drop policy if exists "own rows: delete" on public.user_configs;
+create policy "own rows: read"   on public.user_configs for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own rows: insert" on public.user_configs for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own rows: delete" on public.user_configs for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- المفاتيح تُنظَّف قبل الحفظ كما في الإعدادات المختصرة، وحد أقصى 50 إعدادًا لكل مستخدم
+create or replace function public._user_configs_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.keys := public._valid_keys(new.keys);
+  if cardinality(new.keys) = 0 then raise exception 'invalid config'; end if;
+  if (select count(*) from public.user_configs where user_id = new.user_id) >= 50 then
+    raise exception 'limit reached';
+  end if;
+  return new;
+end $$;
+drop trigger if exists user_configs_guard on public.user_configs;
+create trigger user_configs_guard before insert on public.user_configs
+  for each row execute function public._user_configs_guard();
+revoke all on function public._user_configs_guard() from public, anon, authenticated;
+
+revoke all on public.user_configs from anon, authenticated;
+grant select, insert, delete on public.user_configs to authenticated;
