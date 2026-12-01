@@ -99,9 +99,9 @@ def page(title, desc, depth, path, body, scripts=""):
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{root}assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{root}assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{root}assets/css/style.css?v=8">
+  <link rel="stylesheet" href="{root}assets/css/style.css?v=9">
   <link rel="stylesheet" href="{root}assets/css/brand.css?v=3">
-  <script src="{root}assets/js/theme-init.js"></script>
+  <script src="{root}assets/js/theme-init.js?v=2"></script>
   <script src="{root}assets/js/gate.js?v=1"></script>
 </head>
 <body>
@@ -112,7 +112,7 @@ def page(title, desc, depth, path, body, scripts=""):
 </main>
 <footer id="site-footer"></footer>
 <script src="{root}assets/js/config.js?v=8"></script>
-<script src="{root}assets/js/main.js?v=8"></script>
+<script src="{root}assets/js/main.js?v=9"></script>
 <script src="{root}assets/js/auth.js?v=3"></script>
 {scripts}
 </body>
