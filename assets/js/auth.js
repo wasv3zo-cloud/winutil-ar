@@ -112,6 +112,16 @@
   setInterval(watch, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) watch(); });
 
+  // الصفحات المقفلة (gate.js): من انتهت جلسته أو حُظر يعود إلى «حسابي» ومعه السبب والصفحة التي كان فيها
+  function sendToAccount(reason) {
+    try { if (reason) sessionStorage.setItem('winutil-kick', reason); } catch (e) {}
+    location.replace(ACCOUNT + '?next=' + encodeURIComponent(location.pathname + location.search + location.hash));
+  }
+  if (window.__gated) {
+    window.addEventListener('auth:kicked', (e) => sendToAccount(e.detail));
+    active().then((ok) => { if (!ok) sendToAccount(lastError || 'انتهت الجلسة. سجّل الدخول مجددًا.'); }).catch(() => {});
+  }
+
   window.Auth = {
     enabled: !!(URL_ && KEY), AuthError,
     session, consumeHash, active, lastError: () => lastError,

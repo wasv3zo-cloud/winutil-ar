@@ -227,8 +227,12 @@
      الجداول، بل إلى دوال تتحقق من المفاتيح (tools/site/supabase/schema.sql في الفرع main). */
   const SB = (S.supabaseUrl || '').replace(/\/$/, ''), SBK = S.supabaseKey || '';
   const keysNow = () => [...picked].filter((k) => /^[A-Za-z0-9_]+$/.test(k));
-  const rpc = (fn, body, keepalive) => fetch(`${SB}/rest/v1/rpc/${fn}`, {
-    method: 'POST', keepalive, headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  // الحفظ والإحصاء للمسجّلين فقط: الطلب يحمل رمز الجلسة، وقاعدة البيانات ترفض غيره
+  const rpc = async (fn, body, keepalive) => {
+    const s = window.Auth ? await window.Auth.session() : null;
+    return fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', keepalive,
+      headers: { apikey: SBK, 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.access_token } : {}) }, body: JSON.stringify(body) });
+  };
   // إحصاء مجهول: نوع الحدث والعناصر فقط، ولا ينتظره الزائر ولا يعطّله إن فشل
   function track(kind) { if (SB && SBK) rpc('track', { p_kind: kind, p_keys: kind === 'share' ? [] : keysNow() }, true).catch(() => {}); }
   const shortCommand = (id) => `$c = "$env:TEMP\\${CONFIG_NAME}"; irm '${SB}/rest/v1/rpc/get_config?p_id=${id}' -Headers @{apikey='${SBK}'} -OutFile $c; ` +

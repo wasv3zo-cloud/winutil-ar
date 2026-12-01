@@ -8,6 +8,16 @@
   const busy = (form, on) => form.querySelectorAll('button, input').forEach((e) => { e.disabled = on; });
   const A = window.Auth;
 
+  // بعد الدخول: العودة إلى الصفحة التي طلبها الزائر قبل تحويله هنا (داخل الموقع فقط)
+  const BASE = new URL(document.documentElement.dataset.root || '../', location.href).pathname;
+  const nextUrl = (() => {
+    const n = new URLSearchParams(location.search).get('next') || '';
+    return n.startsWith(BASE) && !n.startsWith('//') && !n.includes('\\') && !n.startsWith(BASE + 'account/') ? n : '';
+  })();
+  const afterLogin = (fallback) => { if (nextUrl) location.replace(nextUrl); else fallback(); };
+  // سبب التحويل من صفحة أخرى (انتهاء الجلسة أو الحظر)
+  let kick = ''; try { kick = sessionStorage.getItem('winutil-kick') || ''; sessionStorage.removeItem('winutil-kick'); } catch (e) {}
+
   if (!A || !A.enabled) { show('#authBox'); msg('#authMsg', 'الحسابات غير مفعّلة في هذا الموقع حاليًا.'); return; }
 
   // رابط من البريد: تفعيل الحساب أو استعادة كلمة المرور
@@ -70,7 +80,7 @@
     e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
     const bad = valid(email, pass); if (bad) return msg('#authMsg', bad);
     busy(f, true); msg('#authMsg', '');
-    try { await A.signIn(email, pass); f.reset(); dashboard(); toast('أهلًا بك'); }
+    try { await A.signIn(email, pass); f.reset(); afterLogin(() => { dashboard(); toast('أهلًا بك'); }); }
     catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
 
@@ -81,7 +91,7 @@
     busy(f, true); msg('#authMsg', '');
     try {
       const r = await A.signUp(email, pass); f.reset();
-      if (r.signedIn) { dashboard(); toast('أُنشئ حسابك'); }
+      if (r.signedIn) afterLogin(() => { dashboard(); toast('أُنشئ حسابك'); });
       else msg('#authMsg', `أرسلنا رابط التفعيل إلى ${email}. افتحه من بريدك ثم سجّل الدخول. لم يصل؟ افحص مجلد الرسائل غير المرغوبة.`, true);
     } catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
@@ -97,7 +107,7 @@
     e.preventDefault(); const f = e.target, pass = f.password.value;
     if (pass.length < 8) return msg('#resetMsg', 'كلمة المرور 8 أحرف على الأقل.');
     busy(f, true);
-    try { await A.updatePassword(pass); f.reset(); toast('غُيّرت كلمة المرور'); dashboard(); }
+    try { await A.updatePassword(pass); f.reset(); toast('غُيّرت كلمة المرور'); afterLogin(dashboard); }
     catch (err) { msg('#resetMsg', err.message); } finally { busy(f, false); }
   });
 
@@ -107,6 +117,13 @@
   // البداية
   if (link && link.error) { showAuth(); msg('#authMsg', link.error); return; }
   if (link && link.type === 'recovery') { show('#resetBox'); return; }
-  if (await A.session()) { dashboard(); if (link) toast('فُعّل حسابك'); }
-  else { showAuth(); if (A.lastError()) msg('#authMsg', A.lastError()); }
+  if (await A.session()) {
+    if (nextUrl && !link) { try { if (await A.active()) return location.replace(nextUrl); } catch (e) { showAuth(); msg('#authMsg', e.message); return; } }
+    dashboard(); if (link) toast('فُعّل حسابك');
+  } else {
+    showAuth();
+    const why = kick || A.lastError();
+    if (why) msg('#authMsg', why);
+    else if (nextUrl) msg('#authMsg', 'سجّل الدخول أو أنشئ حسابًا لاستخدام خدمات الموقع.', true);
+  }
 })();
