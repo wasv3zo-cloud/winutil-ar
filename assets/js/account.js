@@ -16,6 +16,8 @@
 
   async function dashboard() {
     const u = A.user(); if (!u) return showAuth();
+    try { if (!(await A.active())) throw new Error(A.lastError() || 'انتهت الجلسة. سجّل الدخول مجددًا.'); }
+    catch (e) { showAuth(); msg('#authMsg', e.message); return; }
     $('#accEmail').textContent = u.email || '';
     $('#accTitle').textContent = 'إعداداتك المحفوظة';
     show('#dashBox'); renderList();
@@ -43,7 +45,7 @@
       }).join('') : '<p class="muted">لا توجد إعدادات محفوظة بعد. اختر ما تريد في المنشئ ثم اضغط «احفظ في حسابي».</p>';
     } catch (e) {
       box.innerHTML = ''; msg('#dashMsg', e.message);
-      if (!A.user() || !(await A.session())) showAuth();
+      try { await A.active(); } catch (err) { showAuth(); msg('#authMsg', err.message); }
     }
   }
 
@@ -99,9 +101,12 @@
     catch (err) { msg('#resetMsg', err.message); } finally { busy(f, false); }
   });
 
+  // طُرد أثناء فتح الصفحة (حظر أو حذف): يعود نموذج الدخول ومعه السبب والمدة
+  window.addEventListener('auth:kicked', (e) => { showAuth(); msg('#authMsg', e.detail); $('#accTitle').innerHTML = 'حسابك في <span class="hl">WinUtil العربي</span>'; });
+
   // البداية
   if (link && link.error) { showAuth(); msg('#authMsg', link.error); return; }
   if (link && link.type === 'recovery') { show('#resetBox'); return; }
   if (await A.session()) { dashboard(); if (link) toast('فُعّل حسابك'); }
-  else showAuth();
+  else { showAuth(); if (A.lastError()) msg('#authMsg', A.lastError()); }
 })();

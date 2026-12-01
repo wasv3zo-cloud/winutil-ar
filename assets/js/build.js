@@ -269,15 +269,20 @@
   /* ---------- 7. الحفظ في الحساب (لمن سجّل الدخول في صفحة «حسابي») ---------- */
   const A = window.Auth;
   if (A && A.enabled) {
-    A.session().then((s) => {
-      $('#saveAcc').hidden = !s; $('#saveHint').hidden = !!s;
+    window.addEventListener('auth:kicked', (e) => { $('#saveAcc').hidden = true; $('#saveHint').textContent = e.detail; $('#saveHint').hidden = false; toast(e.detail); });
+    A.active().catch(() => false).then((on) => {
+      $('#saveAcc').hidden = !on; $('#saveHint').hidden = !!on;
     });
     $('#saveAcc').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = $('#saveName').value.trim() || `إعداد ${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn')}`;
       const btn = $('#saveAccBtn'); btn.disabled = true;
       try { await A.configs.add(name, keysNow()); $('#saveName').value = ''; toast(`حُفظ «${name}» في حسابك`); }
-      catch (err) { toast(err.message); if (!(await A.session())) { $('#saveAcc').hidden = true; $('#saveHint').hidden = false; } }
+      catch (err) {
+        let m = err.message;
+        try { await A.active(); } catch (e2) { m = e2.message; $('#saveAcc').hidden = true; $('#saveHint').hidden = false; }
+        toast(m);
+      }
       finally { btn.disabled = !picked.size; }
     });
   }

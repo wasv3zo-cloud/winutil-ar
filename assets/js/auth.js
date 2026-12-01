@@ -30,9 +30,11 @@
     [/same password|different from the old/i, 'اختر كلمة مرور مختلفة عن السابقة.'],
     [/limit reached/i, 'وصلت إلى الحد الأقصى: 50 إعدادًا محفوظًا. احذف بعضها أولًا.'],
     [/signups not allowed/i, 'التسجيل الجديد متوقف حاليًا.'],
+    [/banned/i, 'هذا الحساب موقوف. تواصل مع إدارة الموقع إن ظننت أن ذلك خطأ.'],
   ];
   const arabic = (m) => (MESSAGES.find(([re]) => re.test(m || '')) || [null, 'حدث خطأ غير متوقع. حاول مجددًا.'])[1];
   class AuthError extends Error {}
+  let lastError = '';   // سبب آخر خروج تلقائي (مثل حظر الحساب) لتعرضه الصفحة
 
   async function call(path, { method = 'GET', body, token, headers = {} } = {}) {
     if (!URL_ || !KEY) throw new AuthError('الحسابات غير مفعّلة في هذا الموقع.');
@@ -55,7 +57,7 @@
     const s = load(); if (!s) return null;
     if (s.expires_at - 60 > Date.now() / 1000) return s;
     try { return keep(await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })); }
-    catch (e) { save(null); return null; }
+    catch (e) { save(null); lastError = e.message; return null; }
   }
 
   // روابط البريد (التفعيل والاستعادة) تعود إلى الموقع ومعها الرمز بعد #
@@ -76,9 +78,43 @@
     return call('/rest/v1/' + path, { ...opts, token: s.access_token });
   }
 
+  // يتحقق من الخادم أن الحساب ما زال نشطًا: الحظر أو الحذف يُنهي الجلسة فورًا بدل انتظار انتهاء الرمز
+  async function active() {
+    const s = await session(); if (!s) return false;
+    let st;
+    try { st = await call('/rest/v1/rpc/account_status', { method: 'POST', body: {}, token: s.access_token }); }
+    catch (e) {
+      if (/تعذّر الاتصال/.test(e.message)) return true;   // انقطاع الشبكة لا يُخرج المستخدم
+      st = { active: false };
+    }
+    if (st && st.active) return true;
+    save(null);
+    lastError = banMessage(st || {});
+    window.dispatchEvent(new CustomEvent('auth:kicked', { detail: lastError }));
+    throw new AuthError(lastError);
+  }
+
+  // «موقوف حتى …، متبقٍ …» — أو «نهائيًا» إن تجاوز الحظر عشر سنوات
+  function banMessage(st) {
+    if (st.deleted) return 'حُذف هذا الحساب، فلم يعد الدخول إليه ممكنًا.';
+    if (!st.banned_until) return 'انتهت الجلسة. سجّل الدخول مجددًا.';
+    const until = new Date(st.banned_until), left = until - Date.now();
+    if (left > 10 * 365 * 864e5) return 'حسابك موقوف نهائيًا. تواصل مع إدارة الموقع إن ظننت أن ذلك خطأ.';
+    const when = until.toLocaleString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const m = Math.max(1, Math.ceil(left / 6e4)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    const unit = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
+    const parts = [d && unit(d, 'يوم', 'يومان', 'أيام', 'يومًا'), h && unit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة'), !d && mm && unit(mm, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة')].filter(Boolean);
+    return `حسابك موقوف حتى ${when} (متبقٍ ${parts.join(' و')}). يمكنك الدخول بعد انتهاء المدة.`;
+  }
+
+  // طرد سريع: فحص كل دقيقة وعند العودة إلى التبويب، لمن سجّل الدخول فقط
+  const watch = () => { if (load()) active().catch(() => {}); };
+  setInterval(watch, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) watch(); });
+
   window.Auth = {
     enabled: !!(URL_ && KEY), AuthError,
-    session, consumeHash,
+    session, consumeHash, active, lastError: () => lastError,
     user: () => (load() || {}).user || null,
     async signIn(email, password) { return keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })); },
     // إن كان تفعيل البريد مطلوبًا لا تعود جلسة، فيعرض الموقع «افتح بريدك»
