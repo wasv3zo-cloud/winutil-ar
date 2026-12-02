@@ -26,7 +26,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-SITE_URL = "https://wasv3zo-cloud.github.io/winutil-ar/"
+SITE_URL = "https://winutil-ar.netlify.app/"
 REPO_URL = "https://github.com/wasv3zo-cloud/winutil-ar"
 ROOT = Path(__file__).resolve().parents[2]
 E = html.escape
@@ -101,8 +101,8 @@ def page(title, desc, depth, path, body, scripts=""):
   <link rel="preload" href="{root}assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}assets/css/style.css?v=9">
   <link rel="stylesheet" href="{root}assets/css/brand.css?v=3">
-  <script src="{root}assets/js/theme-init.js?v=2"></script>
-  <script src="{root}assets/js/gate.js?v=1"></script>
+  <script src="{root}assets/js/theme-init.js?v=3"></script>
+  <script src="{root}assets/js/gate.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
