@@ -11,7 +11,7 @@
   // بعد الدخول: العودة إلى الصفحة التي طلبها الزائر قبل تحويله هنا (داخل الموقع فقط)
   const BASE = new URL(document.documentElement.dataset.root || '../', location.href).pathname;
   const nextUrl = (() => {
-    const n = new URLSearchParams(location.search).get('next') || '';
+    const n = (new URLSearchParams(location.search).get('next') || '').replace(/^\/winutil-ar\//, '/');   // روابط من الموقع القديم
     return n.startsWith(BASE) && !n.startsWith('//') && !n.includes('\\') && !n.startsWith(BASE + 'account/') ? n : '';
   })();
   const afterLogin = (fallback) => { if (nextUrl) location.replace(nextUrl); else fallback(); };
