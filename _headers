@@ -5,6 +5,7 @@
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Robots-Tag: noindex
 
 # الخطوط لا تتغير أسماؤها إلا بتغير محتواها: تخزين لمدة سنة
 /assets/fonts/*
