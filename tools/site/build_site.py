@@ -113,7 +113,7 @@ def page(title, desc, depth, path, body, scripts=""):
 <footer id="site-footer"></footer>
 <script src="{root}assets/js/config.js?v=8"></script>
 <script src="{root}assets/js/main.js?v=9"></script>
-<script src="{root}assets/js/auth.js?v=3"></script>
+<script src="{root}assets/js/auth.js?v=4"></script>
 {scripts}
 </body>
 </html>
