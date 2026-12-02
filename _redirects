@@ -1,0 +1,8 @@
+# روابط قديمة من قبل إعادة تنظيم الصفحات (faq.html ← faq/)
+/faq.html         /faq/         301
+/guide.html       /guide/       301
+/cheatsheet.html  /cheatsheet/  301
+/customize.html   /customize/   301
+/studio.html      /studio/      301
+/about/           /             301
+/about.html       /             301
