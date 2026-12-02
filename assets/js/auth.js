@@ -30,6 +30,7 @@
     [/same password|different from the old/i, 'اختر كلمة مرور مختلفة عن السابقة.'],
     [/limit reached/i, 'وصلت إلى الحد الأقصى: 50 إعدادًا محفوظًا. احذف بعضها أولًا.'],
     [/signups not allowed/i, 'التسجيل الجديد متوقف حاليًا.'],
+    [/error sending|sending (confirmation|recovery|magic link) email|not authorized|email_address_not_authorized|smtp/i, 'تعذّر إرسال رسالة التفعيل إلى بريدك حاليًا، فلم يُنشأ الحساب. حاول لاحقًا.'],
     [/banned/i, 'هذا الحساب موقوف. تواصل مع إدارة الموقع إن ظننت أن ذلك خطأ.'],
   ];
   const arabic = (m) => (MESSAGES.find(([re]) => re.test(m || '')) || [null, 'حدث خطأ غير متوقع. حاول مجددًا.'])[1];
