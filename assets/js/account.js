@@ -23,6 +23,7 @@
   // للزائر والمسجّل تخطيطان مختلفان (الشريط العلوي والصفحة)، تحددهما theme-init.js قبل الرسم.
   // عند تغيّر الحالة (دخول، خروج، طرد) يُعاد تحميل الصفحة لتظهر بالتخطيط الصحيح.
   const guestLayout = document.documentElement.classList.contains('is-guest');
+  if (!guestLayout) $('#accEmail').textContent = (A.user() || {}).email || '';   // اللوحة ظاهرة من أول رسم: البريد من الجلسة المحفوظة
   const reload = (key, text) => { try { if (text) sessionStorage.setItem(key, text); } catch (e) {} location.replace(location.pathname); };
 
   if (!A || !A.enabled) { show('#authBox'); msg('#authMsg', 'الحسابات غير مفعّلة في هذا الموقع حاليًا.'); return; }
@@ -87,7 +88,7 @@
     return '';
   };
 
-  $('#pSignIn').addEventListener('submit', async (e) => {
+  $('#fSignIn').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
     const bad = valid(email, pass); if (bad) return msg('#authMsg', bad);
     busy(f, true); msg('#authMsg', '');
@@ -95,7 +96,7 @@
     catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
 
-  $('#pSignUp').addEventListener('submit', async (e) => {
+  $('#fSignUp').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target, email = f.email.value.trim(), pass = f.password.value;
     const bad = valid(email, pass) || (pass !== f.password2.value ? 'كلمتا المرور غير متطابقتين.' : '');
     if (bad) return msg('#authMsg', bad);
@@ -108,7 +109,7 @@
   });
 
   $('#forgotBtn').addEventListener('click', async () => {
-    const email = $('#pSignIn').email.value.trim();
+    const email = $('#fSignIn').email.value.trim();
     if (valid(email, null)) return msg('#authMsg', 'اكتب بريدك في الخانة أولًا، ثم اضغط «نسيت كلمة المرور؟».');
     try { await A.recover(email); msg('#authMsg', `إن كان ${email} مسجّلًا فسيصله رابط لتعيين كلمة مرور جديدة.`, true); }
     catch (err) { msg('#authMsg', err.message); }

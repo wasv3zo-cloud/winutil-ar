@@ -13,7 +13,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.css?v=10">
+  <link rel="stylesheet" href="../assets/css/style.css?v=11">
   <link rel="stylesheet" href="../assets/css/brand.css?v=3">
   <script src="../assets/js/theme-init.js?v=3"></script>
 </head>
@@ -42,19 +42,19 @@
             <button class="tab" role="tab" aria-selected="false" aria-controls="pSignUp" id="tSignUp" tabindex="-1">حساب جديد</button>
           </div>
 
-          <form class="tab-panel" id="pSignIn" role="tabpanel" aria-labelledby="tSignIn" novalidate>
+          <div class="tab-panel" id="pSignIn" role="tabpanel" aria-labelledby="tSignIn"><form id="fSignIn" novalidate>
             <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></label>
             <label class="field">كلمة المرور<input type="password" name="password" autocomplete="current-password" dir="ltr" required></label>
             <button class="btn btn--primary mt-s" type="submit">دخول</button>
             <button class="btn btn--link btn--sm auth-forgot" type="button" id="forgotBtn">نسيت كلمة المرور؟</button>
-          </form>
+          </form></div>
 
-          <form class="tab-panel" id="pSignUp" role="tabpanel" aria-labelledby="tSignUp" hidden novalidate>
+          <div class="tab-panel" id="pSignUp" role="tabpanel" aria-labelledby="tSignUp" hidden><form id="fSignUp" novalidate>
             <label class="field">البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></label>
             <label class="field">كلمة المرور<input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="8" required aria-describedby="pwRule"><small class="field-hint" id="pwRule">8 أحرف على الأقل، وفيها حروف إنجليزية وأرقام معًا.</small></label>
             <label class="field">أعد كتابة كلمة المرور<input type="password" name="password2" autocomplete="new-password" dir="ltr" minlength="8" required></label>
             <button class="btn btn--primary mt-s" type="submit">أنشئ الحساب</button>
-          </form>
+          </form></div>
           <div id="authMsg" role="status" aria-live="polite"></div>
           <p class="auth-privacy"><i data-icon="shield"></i>نحفظ بريدك وإعداداتك فقط ولا نشاركها مع أحد، وكلمة المرور مشفّرة لا يراها أحد.</p>
         </div>
@@ -85,7 +85,7 @@
   </section>
   <section class="section section--tight member-only" style="padding-top:0">
     <div class="wrap account">
-      <div id="dashBox" hidden>
+      <div id="dashBox">
         <div class="account__head">
           <p>دخلت باسم <b dir="ltr" id="accEmail"></b></p>
           <button class="btn btn--ghost btn--sm" id="signOutBtn">تسجيل الخروج</button>
@@ -102,6 +102,6 @@
 <script src="../assets/js/config.js?v=8"></script>
 <script src="../assets/js/main.js?v=9"></script>
 <script src="../assets/js/auth.js?v=5"></script>
-<script src="../assets/js/account.js?v=7"></script>
+<script src="../assets/js/account.js?v=9"></script>
 </body>
 </html>
