@@ -819,3 +819,13 @@ button.btn--link { background: none; }
 .account__card .field input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
 .account__card .field input::placeholder { color: var(--muted); opacity: .6; }
 .account__card .field { font-weight: 600; }
+
+/* صفحة الدخول: البطاقة تظهر للزائر من أول رسم بدل «جارٍ التحميل» (يمنع قفز المحتوى) */
+.is-guest #accLoading { display: none; }
+.field-hint { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-left: 72px !important; }
+.pw-toggle { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); min-height: 32px; padding: 4px 10px;
+  background: none; border: 0; border-radius: 8px; color: var(--brand); font: 600 13px var(--font-body); cursor: pointer; }
+.pw-toggle:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.pw-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }

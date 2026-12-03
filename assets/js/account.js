@@ -125,6 +125,18 @@
   // طُرد أثناء فتح الصفحة (حظر أو حذف): يعود نموذج الدخول ومعه السبب والمدة
   window.addEventListener('auth:kicked', (e) => showAuth(e.detail));
 
+  // زر «إظهار» داخل كل خانة كلمة مرور ليتأكد الزائر مما كتب
+  document.querySelectorAll('.account__card input[type=password]').forEach((inp) => {
+    const wrap = document.createElement('span'); wrap.className = 'pw-wrap';
+    inp.replaceWith(wrap); wrap.append(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-toggle';
+    const set = (shown) => { inp.type = shown ? 'text' : 'password'; b.textContent = shown ? 'إخفاء' : 'إظهار';
+      b.setAttribute('aria-pressed', String(shown)); b.setAttribute('aria-label', shown ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'); };
+    b.addEventListener('click', () => { set(inp.type === 'password'); inp.focus(); });
+    inp.form && inp.form.addEventListener('reset', () => set(false));
+    set(false); wrap.append(b);
+  });
+
   // البداية
   if (link && link.error) return showAuth(link.error);
   if (link && link.type === 'recovery') { show('#resetBox'); return; }
@@ -134,6 +146,5 @@
   } else {
     const why = kick || A.lastError();
     showAuth(why);
-    if (!why && nextUrl) msg('#authMsg', 'سجّل الدخول أو أنشئ حسابًا لاستخدام خدمات الموقع.', true);
   }
 })();
