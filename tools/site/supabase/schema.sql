@@ -180,3 +180,58 @@ revoke all on function public._notify_new_user() from public, anon, authenticate
 drop trigger if exists notify_new_user on auth.users;
 create trigger notify_new_user after insert on auth.users
   for each row execute function public._notify_new_user();
+
+-- ===== 6. إصلاحات التدقيق الأمني =====
+-- L4: مسار بحث ثابت لكل الدوال (تحذير مدقق Supabase)
+alter function public._valid_keys(text[]) set search_path = '';
+-- L5: دالة أنشأتها Supabase لتفعيل RLS تلقائيًا؛ لا حاجة لأن يستدعيها أحد عبر الواجهة
+do $$ begin
+  if exists (select 1 from pg_proc where proname = 'rls_auto_enable' and pronamespace = 'public'::regnamespace) then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
+
+-- L2: حد للطلبات لكل مستخدم مسجّل. يُحفظ معرّف المستخدم ووقت الطلب ساعة واحدة فقط ثم يُحذف،
+-- ولا يُربط بمحتوى الحدث، فتبقى الإحصاءات مجهولة الهوية.
+create table if not exists public.rate_hits (
+  user_id uuid not null,
+  at      timestamptz not null default now()
+);
+create index if not exists rate_hits_user_at on public.rate_hits (user_id, at);
+alter table public.rate_hits enable row level security;
+revoke all on public.rate_hits from anon, authenticated;
+
+create or replace function public._rate_ok(p_max integer) returns void
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid := (select auth.uid());
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  delete from public.rate_hits where at < now() - interval '1 hour';
+  if (select count(*) from public.rate_hits where user_id = uid and at > now() - interval '1 minute') >= p_max then
+    raise exception 'rate limit';
+  end if;
+  insert into public.rate_hits (user_id) values (uid);
+end $$;
+revoke all on function public._rate_ok(integer) from public, anon, authenticated;
+
+create or replace function public.save_config(p_keys text[]) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  k  text[] := public._valid_keys(p_keys);
+  cid text;
+begin
+  perform public._rate_ok(20);   -- 20 حفظًا في الدقيقة لكل مستخدم
+  if cardinality(k) = 0 or cardinality(k) > 400 then
+    raise exception 'invalid config';
+  end if;
+  cid := left(encode(extensions.digest(array_to_string(k, ','), 'sha256'), 'hex'), 10);
+  insert into public.configs (id, keys) values (cid, k) on conflict (id) do nothing;
+  return cid;
+end $$;
+
+create or replace function public.track(p_kind text, p_keys text[] default '{}') returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._rate_ok(60);   -- 60 حدثًا في الدقيقة لكل مستخدم
+  insert into public.events (kind, keys) values (p_kind, public._valid_keys(coalesce(p_keys, '{}')));
+end $$;
