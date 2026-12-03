@@ -83,7 +83,7 @@
 
   const valid = (email, pass) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'اكتب بريدًا إلكترونيًا صحيحًا.';
-    if (pass !== null && pass.length < 8) return 'كلمة المرور 8 أحرف على الأقل.';
+    if (pass !== null && (pass.length < 8 || !/[A-Za-z]/.test(pass) || !/[0-9]/.test(pass))) return 'كلمة المرور 8 أحرف على الأقل، وفيها حروف إنجليزية وأرقام معًا.';
     return '';
   };
 
@@ -103,7 +103,7 @@
     try {
       const r = await A.signUp(email, pass); f.reset();
       if (r.signedIn) afterLogin(() => dashboard('أُنشئ حسابك، أهلًا بك'));
-      else msg('#authMsg', `أرسلنا رابط التفعيل إلى ${email}. افتحه من بريدك ثم سجّل الدخول. لم يصل؟ افحص مجلد الرسائل غير المرغوبة.`, true);
+      else msg('#authMsg', `إن كان ${email} صالحًا وغير مسجّل من قبل فسيصله رابط التفعيل. افتحه ثم سجّل الدخول، وإن لم يصل فافحص مجلد الرسائل غير المرغوبة. وإن كان لك حساب فسجّل الدخول أو استعد كلمة المرور.`, true);
     } catch (err) { msg('#authMsg', err.message); } finally { busy(f, false); }
   });
 
@@ -116,7 +116,7 @@
 
   $('#resetBox').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target, pass = f.password.value;
-    if (pass.length < 8) return msg('#resetMsg', 'كلمة المرور 8 أحرف على الأقل.');
+    if (pass.length < 8 || !/[A-Za-z]/.test(pass) || !/[0-9]/.test(pass)) return msg('#resetMsg', 'كلمة المرور 8 أحرف على الأقل، وفيها حروف إنجليزية وأرقام معًا.');
     busy(f, true);
     try { await A.updatePassword(pass); f.reset(); afterLogin(() => dashboard('غُيّرت كلمة المرور')); }
     catch (err) { msg('#resetMsg', err.message); } finally { busy(f, false); }

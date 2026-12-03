@@ -24,7 +24,7 @@
     [/invalid login credentials/i, 'البريد أو كلمة المرور غير صحيحة.'],
     [/email not confirmed/i, 'لم يُفعَّل البريد بعد. افتح رسالة التفعيل التي وصلتك.'],
     [/already registered|already been registered/i, 'هذا البريد مسجّل من قبل. سجّل الدخول، أو استعد كلمة المرور.'],
-    [/password should be at least|weak password/i, 'كلمة المرور ضعيفة: 8 أحرف على الأقل، ويُفضّل خلطها بأرقام ورموز.'],
+    [/password should|weak.?password/i, 'كلمة المرور ضعيفة: 8 أحرف على الأقل، وفيها حروف وأرقام معًا.'],
     [/rate limit|too many|over_email_send_rate_limit/i, 'محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مجددًا.'],
     [/unable to validate email|invalid format|email address .* is invalid/i, 'صيغة البريد غير صحيحة.'],
     [/same password|different from the old/i, 'اختر كلمة مرور مختلفة عن السابقة.'],
@@ -132,7 +132,7 @@
     async signUp(email, password) {
       const d = await call('/auth/v1/signup?redirect_to=' + encodeURIComponent(ACCOUNT), { method: 'POST', body: { email, password } });
       if (d && d.access_token) { keep(d); return { signedIn: true }; }
-      if (d && d.identities && d.identities.length === 0) throw new AuthError(arabic('already registered'));
+      // البريد المسجّل سابقًا يعود بالرد نفسه عمدًا: لا نكشف لأحد هل البريد مسجّل أم لا
       return { signedIn: false };
     },
     recover: (email) => call('/auth/v1/recover?redirect_to=' + encodeURIComponent(ACCOUNT), { method: 'POST', body: { email } }),
