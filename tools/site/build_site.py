@@ -99,7 +99,7 @@ def page(title, desc, depth, path, body, scripts=""):
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{root}assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{root}assets/fonts/noto-kufi-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{root}assets/css/style.css?v=10">
+  <link rel="stylesheet" href="{root}assets/css/style.css?v=11">
   <link rel="stylesheet" href="{root}assets/css/brand.css?v=3">
   <script src="{root}assets/js/theme-init.js?v=3"></script>
   <script src="{root}assets/js/gate.js?v=2"></script>
