@@ -114,7 +114,7 @@
           <div class="header__actions">
             <button class="icon-btn" id="searchBtn" aria-label="بحث (اختصار /)">${icon('search')}</button>
             <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن">${icon('sun')}</button>
-            <a class="icon-btn" href="${ROOT}account/" aria-label="حسابي"${section === 'account' ? ' aria-current="page"' : ''}>${icon('user')}</a>
+            ${S.supabaseUrl && S.supabaseKey ? `<a class="icon-btn" href="${ROOT}account/" aria-label="حسابي"${section === 'account' ? ' aria-current="page"' : ''}>${icon('user')}</a>` : ''}
             <a class="icon-btn" href="${S.repo}" target="_blank" rel="noopener" aria-label="المستودع على GitHub">${icon('github')}</a>
             <a class="btn btn--primary btn--sm header__cta" href="${ROOT}#run">${icon('terminal')}شغّل الأداة</a>
             <button class="icon-btn menu-toggle" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>

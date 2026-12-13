@@ -26,7 +26,8 @@
   if (!guestLayout) $('#accEmail').textContent = (A.user() || {}).email || '';   // اللوحة ظاهرة من أول رسم: البريد من الجلسة المحفوظة
   const reload = (key, text) => { try { if (text) sessionStorage.setItem(key, text); } catch (e) {} location.replace(location.pathname); };
 
-  if (!A || !A.enabled) { show('#authBox'); msg('#authMsg', 'الحسابات غير مفعّلة في هذا الموقع حاليًا.'); return; }
+  // الحسابات معطّلة (لا قاعدة بيانات في config.js): الموقع عام، فلا معنى لهذه الصفحة
+  if (!A || !A.enabled) { location.replace(document.documentElement.dataset.root || '../'); return; }
 
   // رابط من البريد: تفعيل الحساب أو استعادة كلمة المرور
   let link = null;
